@@ -12,7 +12,7 @@
           @error="photoFailed = true"
         />
         <span v-else class="ms-credits__photo ms-credits__photo--icon">
-          <LjIcon :name="ICONS.MODULES.MISSION_SPOTLIGHT" :size="26" />
+          <LjIcon :icon="ICONS.MODULES.MISSION_SPOTLIGHT" :size="26" />
         </span>
         <div class="ms-credits__text">
           <strong>{{ tm("credits_title") }}</strong>
@@ -20,11 +20,11 @@
         </div>
         <div class="ms-credits__links">
           <a class="ms-pill" :href="LINKS.site" target="_blank" rel="noopener noreferrer">
-            <LjIcon :name="ICONS.UI.WEB" :size="16" />
+            <LjIcon :icon="ICONS.UI.WEB" :size="16" />
             {{ tm("link_site") }}
           </a>
           <a class="ms-pill" :href="LINKS.youtube" target="_blank" rel="noopener noreferrer">
-            <LjIcon :name="ICONS.MEDIA.YOUTUBE" :size="16" />
+            <LjIcon :icon="ICONS.MEDIA.YOUTUBE" :size="16" />
             {{ tm("link_youtube") }}
           </a>
           <a
@@ -33,7 +33,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <LjIcon :name="ICONS.CATEGORY.HEART" :size="16" />
+            <LjIcon :icon="ICONS.CATEGORY.HEART" :size="16" />
             {{ tm("link_members") }}
           </a>
         </div>
@@ -58,7 +58,7 @@
                 :controls="previewing"
                 @ended="previewing = false"
               />
-              <LjIcon v-else :name="ICONS.PLAYER.PLAY" :size="40" class="ms-thumb__icon" />
+              <LjIcon v-else :icon="ICONS.PLAYER.PLAY" :size="40" class="ms-thumb__icon" />
               <span v-if="weekLocal && !previewing" class="ms-badge ms-badge--ok">
                 {{ tm("status_ready") }} · {{ tm(`lang.${weekLocal.lang}`) }} ·
                 {{ weekLocal.quality === "light" ? "360p" : "Full HD" }}
@@ -110,7 +110,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <LjIcon :name="ICONS.ACTIONS.LOCK" :size="16" />
+                <LjIcon :icon="ICONS.ACTIONS.LOCK" :size="16" />
                 {{ tm("link_members") }}
               </a>
               <template v-else-if="week?.listed">
@@ -156,20 +156,20 @@
                 <span class="ms-tile__n">{{ entry.number }}</span>
                 <span class="ms-tile__t">{{ shortDate(entry.date) }} {{ entry.title }}</span>
                 <LjSpinner v-if="downloading === entry.date" :size="14" />
-                <LjIcon v-else :name="tileIcon(entry)" :size="15" />
+                <LjIcon v-else :icon="tileIcon(entry)" :size="15" />
               </button>
             </div>
             <div class="ms-legend">
               <span>
-                <LjIcon :name="ICONS.PROJECTION.START" :size="13" />
+                <LjIcon :icon="ICONS.PROJECTION.START" :size="13" />
                 {{ tm("legend_ready") }}
               </span>
               <span>
-                <LjIcon :name="ICONS.ACTIONS.DOWNLOAD" :size="13" />
+                <LjIcon :icon="ICONS.ACTIONS.DOWNLOAD" :size="13" />
                 {{ tm("legend_download") }}
               </span>
               <span>
-                <LjIcon :name="ICONS.ACTIONS.LOCK" :size="13" />
+                <LjIcon :icon="ICONS.ACTIONS.LOCK" :size="13" />
                 {{ tm("legend_members") }}
               </span>
             </div>
