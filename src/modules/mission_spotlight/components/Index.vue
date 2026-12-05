@@ -371,7 +371,9 @@ function cancel(): void {
 async function projectVideo(video: LocalVideo): Promise<void> {
   previewEl.value?.pause();
   previewing.value = false;
-  await project(video);
+  const ok = await project(video);
+  // Arquivo apagado da pasta: a tela volta a oferecer o download.
+  if (!ok) local.value = (await api()?.local()) ?? local.value;
 }
 
 async function togglePreview(): Promise<void> {

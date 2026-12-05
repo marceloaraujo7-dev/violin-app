@@ -172,8 +172,22 @@ export async function download(opts: {
   }
 }
 
-/** Projeta o vídeo baixado, como a Biblioteca de Mídia faz com um vídeo do disco. */
+/**
+ * Projeta o vídeo baixado, como a Biblioteca de Mídia faz com um vídeo do disco.
+ *
+ * Confere antes se o arquivo continua na pasta: apagado à mão, o player
+ * mostrava o aviso genérico de música ("esta música não está baixada"), que não
+ * diz nada a quem está no Informativo. `false` = não foi ao ar.
+ */
 export async function project(video: LocalVideo): Promise<boolean> {
+  const spotlight = api();
+  if (spotlight) {
+    const still = await spotlight.local();
+    if (!still.some((v) => v.path === video.path)) {
+      $snackbar.warning(say("file_missing"));
+      return false;
+    }
+  }
   const url = $path.local(video.path);
   const title = video.title
     ? `Informativo Mundial — ${video.title}`

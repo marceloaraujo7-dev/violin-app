@@ -33,7 +33,7 @@ vi.mock("@/composables/useBackgroundTasks", () => ({
   }),
 }));
 
-import { playWeekFromLiturgy } from "../missionSpotlight";
+import { playWeekFromLiturgy, project } from "../missionSpotlight";
 
 const video = {
   date: "2026-12-05",
@@ -58,6 +58,7 @@ beforeEach(() => {
     week: vi.fn(async () => week()),
     download: vi.fn(async () => ({ ok: true, cached: false, ...video })),
     onProgress: vi.fn(() => () => {}),
+    local: vi.fn(async () => [video]),
     cancel: vi.fn(),
   };
 });
@@ -99,5 +100,12 @@ describe("Informativo Mundial pela liturgia", () => {
   it("no navegador devolve false, para a liturgia abrir o módulo", async () => {
     hoisted.api = null;
     expect(await playWeekFromLiturgy({})).toBe(false);
+  });
+
+  it("arquivo apagado da pasta: aviso do Informativo, e nada vai ao ar", async () => {
+    hoisted.api!.local.mockResolvedValue([]);
+    expect(await project(video as never)).toBe(false);
+    expect(hoisted.snackbar.warning).toHaveBeenCalledWith("modules.mission_spotlight.file_missing");
+    expect(hoisted.projectFile).not.toHaveBeenCalled();
   });
 });

@@ -47,5 +47,6 @@
   "downloading": "Baixando…",
   "saturday": "Sábado {date}",
   "status_not_listed": "Ainda não está no site",
-  "liturgy_downloading": "Baixando o Informativo Mundial… ele vai para a tela assim que terminar."
+  "liturgy_downloading": "Baixando o Informativo Mundial… ele vai para a tela assim que terminar.",
+  "file_missing": "O vídeo do Informativo não está mais na pasta. Baixe de novo para projetar."
 }
