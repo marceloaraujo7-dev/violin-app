@@ -381,6 +381,40 @@ export const UTILITY_MODULES: UtilityModuleSpec[] = [
       },
     ],
   },
+  {
+    /* Informativo Mundial: abre no idioma do item e, se marcado, já projeta o
+     * vídeo do sábado da semana — o item vale para todo sábado. */
+    id: ModuleEnum.MISSION_SPOTLIGHT,
+    icon: ICONS.MODULES.MISSION_SPOTLIGHT,
+    canAutoStart: true,
+    fields: [
+      {
+        key: "language",
+        type: "select",
+        label: "spotlight_language",
+        group: "display",
+        default: "pt",
+        options: [
+          { value: "pt", label: "spotlight_lang_pt" },
+          { value: "es", label: "spotlight_lang_es" },
+          { value: "en", label: "spotlight_lang_en" },
+          { value: "fr", label: "spotlight_lang_fr" },
+          { value: "zh", label: "spotlight_lang_zh" },
+        ],
+      },
+      {
+        key: "quality",
+        type: "select",
+        label: "spotlight_quality",
+        group: "display",
+        default: "hd",
+        options: [
+          { value: "hd", label: "spotlight_quality_hd" },
+          { value: "light", label: "spotlight_quality_light" },
+        ],
+      },
+    ],
+  },
 ];
 
 export const UTILITY_GROUPS: UtilityFieldGroup[] = ["timing", "draw", "display", "sounds", "end"];
@@ -495,6 +529,9 @@ export function utilitySummary(
     parts.push(`${t("utility.summary_counter_start")} ${config.start}`);
   }
   if (moduleId === ModuleEnum.CLOCK && config.hour_cycle === "12h") parts.push("12 h");
+  if (moduleId === ModuleEnum.MISSION_SPOTLIGHT && config.language) {
+    parts.push(t(`utility.spotlight_lang_${config.language}`));
+  }
   if (visible.has("extras") && Array.isArray(config.extras) && config.extras.length) {
     parts.push(`${config.extras.length} ${t("utility.summary_extras")}`);
   }

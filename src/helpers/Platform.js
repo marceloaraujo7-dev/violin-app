@@ -207,6 +207,16 @@ export default {
   },
 
   /**
+   * Informativo Mundial das Missões baixado do blog do Daniel Gonçalves.
+   * null no browser/PWA — lá o módulo só mostra os links do site.
+   *
+   * @returns {{ week, quarter, local, download, cancel, onProgress } | null}
+   */
+  get missionSpotlight() {
+    return api?.missionSpotlight ?? null;
+  },
+
+  /**
    * Gerenciamento de displays/monitores (D4).
    * Permite listar displays, identificá-los visualmente e salvar preferências por feature.
    * null quando rodando no browser/PWA.

@@ -1854,6 +1854,11 @@ ipcMain.on("presentation:media-active", (event, active) => {
 onlineVideo.registerIpc(ipcMain);
 
 // ---------------------------------------------------------------------------
+// Informativo Mundial das Missões, baixado do blog do Daniel Gonçalves (missionSpotlight:*)
+// ---------------------------------------------------------------------------
+require("./main/missionSpotlight/index.js").registerIpc(ipcMain);
+
+// ---------------------------------------------------------------------------
 // Quadros de áudio que o Chromium recusa, trocados por silêncio (audioRepair:*)
 // ---------------------------------------------------------------------------
 require("./main/audioRepair/index.js").registerIpc(ipcMain, protocolModule.localPathFromUrl);

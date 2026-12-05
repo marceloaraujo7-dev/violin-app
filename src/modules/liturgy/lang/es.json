@@ -444,6 +444,15 @@
     "random_finish": "Final aleatorio",
     "roulette_sound": "Sonido de la ruleta",
     "summary_extras": "avisos extra",
-    "summary_end": "al final:"
+    "summary_end": "al final:",
+    "spotlight_language": "Idioma",
+    "spotlight_lang_pt": "Portugués",
+    "spotlight_lang_es": "Español",
+    "spotlight_lang_en": "Inglés",
+    "spotlight_lang_fr": "Francés",
+    "spotlight_lang_zh": "Chino",
+    "spotlight_quality": "Calidad",
+    "spotlight_quality_hd": "Full HD (1080p)",
+    "spotlight_quality_light": "Liviana (360p)"
   }
 }

@@ -284,6 +284,30 @@ contextBridge.exposeInMainWorld("louvorjaApi", {
   },
 
   // -------------------------------------------------------------------------
+  // Informativo Mundial das Missões (vídeo do sábado, do blog do Daniel Gonçalves)
+  // -------------------------------------------------------------------------
+  missionSpotlight: {
+    /** Sábado (padrão: o desta semana): título, idiomas, se é só para membros e o que já baixou. */
+    week: (opts) => ipcRenderer.invoke("missionSpotlight:week", opts),
+    /** Sábados do trimestre, com o que já está no disco. */
+    quarter: (opts) => ipcRenderer.invoke("missionSpotlight:quarter", opts),
+    /** Vídeos em disco: [{ date, title, lang, height, path, ... }] */
+    local: () => ipcRenderer.invoke("missionSpotlight:local"),
+    /**
+     * Baixa (ou devolve do disco) o vídeo. `opts`: `{ date, lang, quality: "hd" | "light" }`.
+     * Resolve `{ ok, path, ... }` ou `{ ok: false, error: { kind } }`.
+     */
+    download: (opts) => ipcRenderer.invoke("missionSpotlight:download", opts),
+    cancel: (opts) => ipcRenderer.invoke("missionSpotlight:cancel", opts),
+    /** Progresso `{ date, lang, quality, received, total }` — retorna cleanup. */
+    onProgress: (cb) => {
+      const handler = (_e, data) => cb(data);
+      ipcRenderer.on("missionSpotlight:progress", handler);
+      return () => ipcRenderer.off("missionSpotlight:progress", handler);
+    },
+  },
+
+  // -------------------------------------------------------------------------
   // Quadros de áudio que o Chromium recusa, trocados por silêncio na entrega
   // -------------------------------------------------------------------------
 

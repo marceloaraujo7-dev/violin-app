@@ -444,6 +444,15 @@
     "random_finish": "Finalização aleatória",
     "roulette_sound": "Som da roleta",
     "summary_extras": "avisos extras",
-    "summary_end": "no fim:"
+    "summary_end": "no fim:",
+    "spotlight_language": "Idioma",
+    "spotlight_lang_pt": "Português",
+    "spotlight_lang_es": "Espanhol",
+    "spotlight_lang_en": "Inglês",
+    "spotlight_lang_fr": "Francês",
+    "spotlight_lang_zh": "Chinês",
+    "spotlight_quality": "Qualidade",
+    "spotlight_quality_hd": "Full HD (1080p)",
+    "spotlight_quality_light": "Leve (360p)"
   }
 }

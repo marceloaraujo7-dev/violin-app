@@ -21,6 +21,7 @@ const MODULES_LIBRAS = `${MODULES}.${ModuleEnum.LIBRAS}`;
 const MODULES_LITURGY = `${MODULES}.${ModuleEnum.LITURGY}`;
 const MODULES_MEDIA = `${MODULES}.${ModuleEnum.MEDIA}`;
 const MODULES_MEDIA_CONFIG = `${MODULES}.${ModuleEnum.MEDIA}.config`;
+const MODULES_MISSION_SPOTLIGHT = `${MODULES}.${ModuleEnum.MISSION_SPOTLIGHT}`;
 const MODULES_STOPWATCH = `${MODULES}.${ModuleEnum.STOPWATCH}`;
 const MODULES_TIMER = `${MODULES}.${ModuleEnum.TIMER}`;
 const MODULES_TIMER_WORSHIP = `${MODULES}.${ModuleEnum.TIMER_WORSHIP}`;
@@ -43,6 +44,12 @@ export function moduleShowInMainMenu(id: string): string {
 
 export const KEYS = {
   MODULES: {
+    /** Informativo Mundial das Missões: idioma, qualidade e download automático do sábado. */
+    MISSION_SPOTLIGHT: {
+      LANGUAGE: `${MODULES_MISSION_SPOTLIGHT}.language`,
+      QUALITY: `${MODULES_MISSION_SPOTLIGHT}.quality`,
+      AUTO_DOWNLOAD: `${MODULES_MISSION_SPOTLIGHT}.auto_download`,
+    },
     ANNOUNCEMENTS: {
       TRANSITION_TYPE: `${MODULES}.${ModuleEnum.ANNOUNCEMENTS}.transition_type`,
       TRANSITION_DURATION: `${MODULES}.${ModuleEnum.ANNOUNCEMENTS}.transition_duration`,

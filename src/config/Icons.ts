@@ -235,6 +235,7 @@ export const ICONS = {
     MEDIA: "file-music-filled",
     MEDIA_LIBRARY: "movie",
     MESSAGE_BOARD: "message-2",
+    MISSION_SPOTLIGHT: "world",
     MUSIC_SEARCH: "search",
     MUSICS: "ja",
     ONLINE_VIDEOS: "brand-youtube",

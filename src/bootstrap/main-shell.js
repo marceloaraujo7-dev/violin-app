@@ -2795,6 +2795,16 @@ $storage.hydrate().then(async () => {
     // recebem comandos pelo BroadcastChannel.
     if (isAuxiliaryRenderer) return;
 
+    // Informativo Mundial das Missões: deixa o vídeo do sábado pronto, se o
+    // operador ligou o download automático. Fora do caminho do boot.
+    if (Platform.isDesktop) {
+      setTimeout(() => {
+        import("@/modules/mission_spotlight/missionSpotlight")
+          .then((m) => m.startAutoDownload())
+          .catch((e) => console.warn("[missionSpotlight] boot:", e));
+      }, 20_000);
+    }
+
     // Arquivos que o sistema mandou abrir aqui (duplo clique, "Abrir com").
     // .llja (liturgia) vai para a Liturgia importar, um por um. .slja assume a
     // projeção no lugar do anterior, então só o último de um lote importa.

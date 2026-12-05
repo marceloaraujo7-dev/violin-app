@@ -27,6 +27,7 @@ export enum ModuleEnum {
   MEDIA = "media",
   MEDIA_LIBRARY = "media_library",
   MESSAGE_BOARD = "message_board",
+  MISSION_SPOTLIGHT = "mission_spotlight",
   MUSICS = "musics",
   ONLINE_VIDEOS = "online_videos",
   OVERLAY = "overlay",
