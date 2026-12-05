@@ -46,5 +46,6 @@
   "not_downloaded": "Todavía no descargado",
   "downloading": "Descargando…",
   "saturday": "Sábado {date}",
-  "status_not_listed": "Todavía no está en el sitio"
+  "status_not_listed": "Todavía no está en el sitio",
+  "liturgy_downloading": "Descargando el Informativo Mundial… irá a la pantalla en cuanto termine."
 }

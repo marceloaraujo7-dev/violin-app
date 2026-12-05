@@ -38,6 +38,8 @@ import { isManagedLibraryPath, libraryFileInfo } from "@/helpers/LibraryFiles";
 import { mediaSourceDetails } from "@/helpers/MediaDiagnostics";
 import Telemetry from "@/helpers/Telemetry";
 import { chaveLiturgia } from "../i18n";
+import { ModuleEnum } from "@/enums/ModuleEnum";
+import { playWeekFromLiturgy } from "@/modules/mission_spotlight/missionSpotlight";
 import {
   resolveLiturgyFile,
   releaseLiturgyFileUrl,
@@ -208,10 +210,21 @@ export function useLiturgyExecution() {
       $alert.error({ text: chaveLiturgia("utility.module_missing") });
       return;
     }
+    const autoStart = !!item.util_autostart && spec.canAutoStart;
+    /*
+     * Informativo Mundial iniciando sozinho: vai ao ar sem trocar de tela, para
+     * o sonoplasta não sair da liturgia. No navegador, abre o módulo.
+     */
+    if (spec.id === ModuleEnum.MISSION_SPOTLIGHT && autoStart) {
+      void playWeekFromLiturgy(item.util_config || {}).then((handled) => {
+        if (!handled) $modules.open(spec.id);
+      });
+      return;
+    }
     requestModuleLaunch({
       module: spec.id,
       config: item.util_config || {},
-      autoStart: !!item.util_autostart && spec.canAutoStart,
+      autoStart,
     });
     $modules.open(spec.id);
   }

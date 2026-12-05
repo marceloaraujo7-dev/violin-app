@@ -11,6 +11,8 @@ import Platform from "@/helpers/Platform";
 import $path from "@/helpers/Path";
 import $userdata from "@/helpers/UserData";
 import $media from "@/composables/useMedia";
+import $snackbar from "@/helpers/Snackbar";
+import { i18nAtual } from "@/i18n";
 import { useBackgroundTasks } from "@/composables/useBackgroundTasks";
 import { KEYS } from "@/constants/UserDataKeys";
 
@@ -203,4 +205,62 @@ export function startAutoDownload(): void {
     autoDownloadOnce().catch((e) => console.warn("[missionSpotlight] download automático:", e));
   void run();
   autoTimer = setInterval(run, AUTO_INTERVAL_MS);
+}
+
+function say(key: string): string {
+  const t = i18nAtual()?.global?.t as ((k: string) => string) | undefined;
+  const full = `modules.mission_spotlight.${key}`;
+  return t ? t(full) : full;
+}
+
+/**
+ * Item da liturgia com "Iniciar automaticamente": projeta o sábado da semana
+ * SEM sair da liturgia — tem sonoplasta que só sabe usar a liturgia e se perde
+ * quando a tela troca. Já baixado, vai ao ar na hora; senão baixa por baixo
+ * (progresso no botão de downloads) e projeta ao terminar.
+ *
+ * Devolve `false` quando não dá para fazer daqui (navegador): aí quem chamou
+ * abre o módulo, que explica.
+ */
+export async function playWeekFromLiturgy(config: Record<string, unknown>): Promise<boolean> {
+  const spotlight = api();
+  if (!spotlight) return false;
+  const lang = (LANGUAGES as string[]).includes(String(config.language))
+    ? (config.language as SpotlightLang)
+    : preferredLang();
+  const quality: SpotlightQuality = config.quality === "light" ? "light" : preferredQuality();
+  // O módulo passa a mostrar a mesma versão que foi ao ar.
+  $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.LANGUAGE, lang);
+  $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.QUALITY, quality);
+
+  const week = await spotlight.week();
+  if (!week.ok) {
+    $snackbar.error(say("error_network"));
+    return true;
+  }
+  if (!week.listed) {
+    $snackbar.warning(say("status_not_listed"));
+    return true;
+  }
+  if (week.membersOnly) {
+    $snackbar.warning(say("status_members"));
+    return true;
+  }
+  const ready = week.local.filter((v) => v.lang === lang);
+  const video = ready.find((v) => v.quality === quality) ?? ready[0];
+  if (video) {
+    await project(video);
+    return true;
+  }
+
+  $snackbar.info(say("liturgy_downloading"));
+  const result = await download({ date: week.date, lang, quality });
+  if (result.ok) {
+    await project(result);
+  } else if (result.error.kind !== "cancelled") {
+    $snackbar.error(
+      say(result.error.kind === "language_unavailable" ? "language_unavailable" : "error_generic")
+    );
+  }
+  return true;
 }
