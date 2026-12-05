@@ -215,3 +215,43 @@ describe("botão Projetar da ribbon", () => {
     expect(broadcastEnviado).toHaveLength(0);
   });
 });
+
+/*
+ * Biblioteca de Mídia e Informativo têm o próprio "Projetar": escolher o
+ * monitor abria na hora uma janela vazia, preta, no telão.
+ */
+describe("botão de tela no modo só escolher", () => {
+  const FILE = { feature: "file_projection", route: "/projection/file", pickOnly: true };
+
+  it("escolher um monitor não abre janela", async () => {
+    const wrapper = await mountButton(FILE);
+    const items = wrapper.findComponent(MenuStub).props("items") as Array<{
+      label?: string;
+      action?: () => Promise<void>;
+    }>;
+    const monitor2 = items.find((i) => i.label?.startsWith("Monitor 2"));
+    expect(monitor2).toBeTruthy();
+
+    await monitor2!.action!();
+    await flushPromises();
+
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(closeWindow).not.toHaveBeenCalled();
+  });
+
+  it("o botão mostra a tela escolhida em vez de Projetar", async () => {
+    const MenuWithTrigger = defineComponent({
+      name: "LjMenu",
+      props: { items: { type: Array, default: () => [] } },
+      template: '<div><slot name="trigger" /></div>',
+    });
+    const wrapper = mountUi(RibbonScreenButton, {
+      props: FILE,
+      global: { stubs: { LjMenu: MenuWithTrigger } },
+    });
+    await flushPromises();
+    const label = wrapper.find(".ribbon-btn--main").text();
+    expect(label).not.toContain("Projetar");
+    expect(label).toMatch(/Monitor|Tela/);
+  });
+});

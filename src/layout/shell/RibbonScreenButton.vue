@@ -1,5 +1,34 @@
 <template>
-  <div v-if="canProject" class="ribbon-screen-btn" :class="`ribbon-btn--${size}`">
+  <!--
+    Só escolher a tela: o módulo tem o próprio "Projetar" e a janela vazia
+    (preta) não deve abrir ao escolher o monitor. O botão mostra a tela
+    escolhida e abre a lista.
+  -->
+  <div v-if="canProject && pickOnly" class="ribbon-screen-btn" :class="`ribbon-btn--${size}`">
+    <LjMenu :items="menuItems" side="bottom" align="end">
+      <template #trigger>
+        <button
+          type="button"
+          class="ribbon-btn ribbon-btn--main"
+          :class="`ribbon-btn--${size}`"
+          :title="$t('options.slides.open_at')"
+          :data-testid="testid"
+        >
+          <LjIcon
+            :icon="ICONS.UI.MONITOR"
+            :size="size === 'large' ? 32 : 16"
+            :color="iconColor ?? undefined"
+            class="ribbon-btn-icon"
+          />
+          <span class="ribbon-btn-label">
+            {{ chosenLabel }}
+            <LjIcon :icon="ICONS.UI.CHEVRON_DOWN" :size="12" />
+          </span>
+        </button>
+      </template>
+    </LjMenu>
+  </div>
+  <div v-else-if="canProject" class="ribbon-screen-btn" :class="`ribbon-btn--${size}`">
     <button
       type="button"
       class="ribbon-btn ribbon-btn--main"
@@ -62,6 +91,8 @@ const props = defineProps({
   testid: { type: String, default: null },
   fullscreen: { type: Boolean, default: true },
   alwaysOnTop: { type: Boolean, default: false },
+  /** Só guarda o monitor; quem abre a janela é o "Projetar" do módulo. */
+  pickOnly: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -117,6 +148,16 @@ const {
 });
 
 const is_active = computed(() => projection_open.value);
+
+/** Nome da tela que vai receber a projeção, para o modo "só escolher". */
+const chosenLabel = computed(() => {
+  const id = effective_id.value;
+  if (id == null) return t("options.slides.same_window");
+  const c = categorized.value;
+  if (c.primaryDisplay?.id === id) return t("options.monitors.primary");
+  if (c.secondaryDisplay?.id === id) return t("options.monitors.secondary");
+  return displays.value.find((d) => d.id === id)?.label ?? t("options.monitors.primary");
+});
 const can_identify = computed(() => displays.value.length > 1);
 const needs_access = ref(false);
 
@@ -237,6 +278,8 @@ async function primaryClick() {
 async function choose(displayId: number | string | null | undefined) {
   await setPreferredMonitor(props.feature, displayId);
   await refresh();
+  /* A próxima projeção já vai para a tela escolhida; nada abre agora. */
+  if (props.pickOnly) return;
   if (effective_id.value == null) {
     if (projection_open.value) await fechar();
   } else {

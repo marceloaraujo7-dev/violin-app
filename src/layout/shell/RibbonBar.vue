@@ -90,6 +90,7 @@
                   v-else-if="btn.type === 'screen'"
                   :feature="btn.feature"
                   :route="btn.route"
+                  :pick-only="!!btn.pickOnly"
                   :icon-color="resolveBtnColor(btn)"
                   :label="$t(btn.label)"
                   :size="btn.size || 'large'"

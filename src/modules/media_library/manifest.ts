@@ -1,11 +1,11 @@
 import { defineAsyncComponent } from "vue";
-import type { Module } from "@/types/Module"
-import type { RibbonPage } from "@/types/Ribbon"
-import { ModuleCategoryEnum } from "@/enums/ModuleCategoryEnum"
-import { ModuleGroupEnum } from "@/enums/ModuleGroupEnum"
-import { ICONS } from "@/config/Icons"
-import { ModuleEnum } from "@/enums/ModuleEnum"
-import { getModulePath } from "@/helpers/ModulePath"
+import type { Module } from "@/types/Module";
+import type { RibbonPage } from "@/types/Ribbon";
+import { ModuleCategoryEnum } from "@/enums/ModuleCategoryEnum";
+import { ModuleGroupEnum } from "@/enums/ModuleGroupEnum";
+import { ICONS } from "@/config/Icons";
+import { ModuleEnum } from "@/enums/ModuleEnum";
+import { getModulePath } from "@/helpers/ModulePath";
 import { KEYS } from "@/constants/UserDataKeys";
 import { PROJECTION_TYPE, PROJECTION_URL } from "@/constants/Projection";
 import { createTransitionButtons, createTransitionContext } from "@/config/Transitions";
@@ -21,7 +21,7 @@ const moduleCtxId = "ctx_" + moduleId;
  * na ribbon) e a origem do zoom — mesma tabela dos Anúncios, chaves próprias. */
 const transitionButtons = createTransitionButtons(
   moduleId,
-  createTransitionContext(KEYS.MODULES.MEDIA_LIBRARY),
+  createTransitionContext(KEYS.MODULES.MEDIA_LIBRARY)
 );
 
 export const module: Module = {
@@ -37,7 +37,7 @@ export const module: Module = {
   order: 3,
   dependencies: [],
   customization: {},
-}
+};
 
 export const contextualPages: RibbonPage[] = [
   {
@@ -124,6 +124,8 @@ export const contextualPages: RibbonPage[] = [
              */
             feature: PROJECTION_TYPE.FILE,
             route: PROJECTION_URL.FILE,
+            /* O "Projetar" é o do grupo Ações: aqui só se escolhe o monitor. */
+            pickOnly: true,
             icon: ICONS.PROJECTION.START,
             label: "ribbon.btn.project",
             color: "#1b4f8a",

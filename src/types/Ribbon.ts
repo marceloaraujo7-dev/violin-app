@@ -43,6 +43,8 @@ export interface RibbonButton {
   type?: "screen" | "checkbox" | "switch" | "action_input" | "select" | "slider" | "number";
   feature?: string;
   route?: string;
+  /** `type: "screen"`: só escolhe o monitor, sem abrir a janela (o módulo tem o próprio Projetar). */
+  pickOnly?: boolean;
   optionKey?: string;
   placeholder?: string;
   inputType?: "text" | "time";
