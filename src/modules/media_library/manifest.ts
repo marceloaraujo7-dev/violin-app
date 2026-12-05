@@ -7,6 +7,7 @@ import { ICONS } from "@/config/Icons"
 import { ModuleEnum } from "@/enums/ModuleEnum"
 import { getModulePath } from "@/helpers/ModulePath"
 import { KEYS } from "@/constants/UserDataKeys";
+import { PROJECTION_TYPE, PROJECTION_URL } from "@/constants/Projection";
 import { createTransitionButtons, createTransitionContext } from "@/config/Transitions";
 const RibbonFileProjectionSettings = defineAsyncComponent(
   () => import("./components/RibbonFileProjectionSettings.vue")
@@ -116,8 +117,13 @@ export const contextualPages: RibbonPage[] = [
           {
             id: `${moduleId}_project`,
             type: "screen",
-            feature: moduleId,
-            route: "/projection/file",
+            /*
+             * O arquivo vai para o ar pela janela de arquivos (`projectFile` →
+             * `file_projection`). Com a escolha guardada em `media_library`, o
+             * operador marcava o Monitor 2 e o vídeo abria na tela padrão.
+             */
+            feature: PROJECTION_TYPE.FILE,
+            route: PROJECTION_URL.FILE,
             icon: ICONS.PROJECTION.START,
             label: "ribbon.btn.project",
             color: "#1b4f8a",

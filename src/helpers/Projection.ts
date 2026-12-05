@@ -57,6 +57,9 @@ const FEATURE_GROUP: Record<string, "presentation" | "return"> = {
   stopwatch: "presentation",
   timer: "presentation",
   timer_worship: "presentation",
+  // Imagem, vídeo e PDF (Biblioteca de Mídia, liturgia): sem escolha própria,
+  // a janela de arquivos já cai na tela dos slides (`openMediaWindow`).
+  file_projection: "presentation",
   // Stage display / monitor de retorno (visível ao músico/operador)
   clock: "return",
   // A tela de relógio independente usada no boot mantém a mesma escolha do
