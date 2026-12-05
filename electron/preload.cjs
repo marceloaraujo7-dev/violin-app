@@ -299,6 +299,8 @@ contextBridge.exposeInMainWorld("louvorjaApi", {
      */
     download: (opts) => ipcRenderer.invoke("missionSpotlight:download", opts),
     cancel: (opts) => ipcRenderer.invoke("missionSpotlight:cancel", opts),
+    /** Abre a pasta dos vídeos baixados no explorador do sistema. */
+    openFolder: () => ipcRenderer.invoke("missionSpotlight:openFolder"),
     /** Progresso `{ date, lang, quality, received, total }` — retorna cleanup. */
     onProgress: (cb) => {
       const handler = (_e, data) => cb(data);

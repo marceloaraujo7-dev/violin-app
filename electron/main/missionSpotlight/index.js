@@ -358,6 +358,12 @@ function registerIpc(ipcMain) {
   ipcMain.handle("missionSpotlight:quarter", (_e, opts) => defaultService().quarter(opts || {}));
   ipcMain.handle("missionSpotlight:local", () => defaultService().local());
   ipcMain.handle("missionSpotlight:cancel", (_e, opts) => defaultService().cancel(opts || {}));
+  ipcMain.handle("missionSpotlight:openFolder", async () => {
+    const dir = defaultService().rootDir();
+    fs.mkdirSync(dir, { recursive: true });
+    const error = await require("electron").shell.openPath(dir);
+    return { ok: !error, error: error || null };
+  });
   ipcMain.handle("missionSpotlight:download", (event, opts) =>
     defaultService().download(opts || {}, (progress) =>
       send(event.sender, "missionSpotlight:progress", progress)

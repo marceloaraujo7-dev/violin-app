@@ -817,6 +817,7 @@ function executeButton(btn: RibbonButton): void {
       "background_sound",
       "background_projection",
       "scheduled_items",
+      "mission_spotlight",
     ];
     const pattern = new RegExp(`^(${actions.join("|")})_(.+)$`);
     const m = btn.action.match(pattern);

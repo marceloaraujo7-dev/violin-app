@@ -1,24 +1,34 @@
 <template>
-  <ModuleContainer :manifest="manifest" :style="{ minWidth: '420px' }">
+  <ModuleContainer :manifest="manifest" :style="{ minWidth: '560px' }">
     <div class="ms-shell">
       <!-- Créditos do Daniel: sempre visíveis, combinado com ele. -->
       <section class="ms-credits" data-testid="mission-spotlight-credits">
+        <img
+          v-if="!photoFailed"
+          class="ms-credits__photo"
+          :src="DANIEL_PHOTO"
+          alt=""
+          referrerpolicy="no-referrer"
+          @error="photoFailed = true"
+        />
+        <span v-else class="ms-credits__photo ms-credits__photo--icon">
+          <LjIcon :name="ICONS.MODULES.MISSION_SPOTLIGHT" :size="26" />
+        </span>
         <div class="ms-credits__text">
           <strong>{{ tm("credits_title") }}</strong>
           <span>{{ tm("credits_text") }}</span>
-          <span class="ms-muted">{{ tm("members_hint") }}</span>
         </div>
         <div class="ms-credits__links">
-          <a class="ms-link" :href="LINKS.site" target="_blank" rel="noopener noreferrer">
+          <a class="ms-pill" :href="LINKS.site" target="_blank" rel="noopener noreferrer">
             <LjIcon :name="ICONS.UI.WEB" :size="16" />
             {{ tm("link_site") }}
           </a>
-          <a class="ms-link" :href="LINKS.youtube" target="_blank" rel="noopener noreferrer">
+          <a class="ms-pill" :href="LINKS.youtube" target="_blank" rel="noopener noreferrer">
             <LjIcon :name="ICONS.MEDIA.YOUTUBE" :size="16" />
             {{ tm("link_youtube") }}
           </a>
           <a
-            class="ms-link ms-link--accent"
+            class="ms-pill ms-pill--cta"
             :href="LINKS.membership"
             target="_blank"
             rel="noopener noreferrer"
@@ -32,149 +42,161 @@
       <LjAlert v-if="!supported" variant="info" :text="tm('web_only')" />
 
       <template v-else>
-        <div class="ms-options">
-          <LjField :label="tm('language')">
-            <LjSelect v-model="lang" :items="langItems" />
-          </LjField>
-          <LjField :label="tm('quality')">
-            <LjSelect v-model="quality" :items="qualityItems" />
-          </LjField>
-          <LjButton
-            variant="ghost"
-            :icon="ICONS.ACTIONS.REFRESH"
-            :loading="loading"
-            @click="refresh(true)"
-          >
-            {{ tm("refresh") }}
-          </LjButton>
-        </div>
-        <LjSwitch v-model="autoDownload" :label="tm('auto_download')" />
-        <span class="ms-muted ms-hint">{{ tm("auto_download_hint") }}</span>
-
         <LjAlert v-if="errorText" variant="warning" :text="errorText" />
 
-        <!-- Sábado desta semana -->
-        <section v-if="week" class="ms-week" data-testid="mission-spotlight-week">
-          <div class="ms-week__head">
-            <span class="ms-week__date">{{ tm("this_week", { date: shortDate(week.date) }) }}</span>
-            <span v-if="week.number" class="ms-muted">#{{ week.number }}</span>
-          </div>
-          <div class="ms-week__title">{{ week.title || tm("status_not_listed") }}</div>
+        <div class="ms-cols">
+          <!-- Sábado desta semana -->
+          <section class="ms-card ms-week" data-testid="mission-spotlight-week">
+            <div class="ms-thumb">
+              <video
+                v-if="weekLocal"
+                ref="previewEl"
+                :key="weekLocal.path"
+                class="ms-thumb__video"
+                :src="previewUrl"
+                preload="metadata"
+                :controls="previewing"
+                @ended="previewing = false"
+              />
+              <LjIcon v-else :name="ICONS.PLAYER.PLAY" :size="40" class="ms-thumb__icon" />
+              <span v-if="weekLocal && !previewing" class="ms-badge ms-badge--ok">
+                {{ tm("status_ready") }} · {{ tm(`lang.${weekLocal.lang}`) }} ·
+                {{ weekLocal.quality === "light" ? "360p" : "Full HD" }}
+              </span>
+              <span v-else-if="week?.membersOnly" class="ms-badge ms-badge--lock">
+                {{ tm("status_members") }}
+              </span>
+              <span v-else-if="week?.listed && !weekLocal" class="ms-badge">
+                {{ tm("not_downloaded") }}
+              </span>
+              <LjProgress
+                v-if="downloading && downloading === week?.date"
+                class="ms-thumb__progress"
+                :value="progress"
+                :indeterminate="!progress"
+              />
+            </div>
 
-          <div class="ms-week__actions">
-            <template v-if="weekLocal">
-              <LjChip>{{ tm("status_ready") }} · {{ tm(`lang.${weekLocal.lang}`) }}</LjChip>
-              <LjButton
-                variant="primary"
-                :icon="ICONS.PROJECTION.START"
-                data-testid="mission-spotlight-project"
-                @click="projectVideo(weekLocal)"
-              >
-                {{ tm("project") }}
-              </LjButton>
-            </template>
-            <a
-              v-else-if="week.membersOnly"
-              class="ms-link ms-link--accent"
-              :href="LINKS.membership"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <LjIcon :name="ICONS.ACTIONS.LOCK" :size="16" />
-              {{ tm("status_members") }}
-            </a>
-            <template v-else-if="week.listed">
-              <LjButton
-                variant="primary"
-                :icon="ICONS.ACTIONS.DOWNLOAD"
-                :loading="downloading === week.date"
-                :disabled="!!downloading"
-                data-testid="mission-spotlight-download"
-                @click="downloadDate(week.date)"
-              >
-                {{ downloading === week.date ? tm("downloading") : tm("download") }}
-              </LjButton>
-              <LjButton v-if="downloading === week.date" variant="ghost" @click="cancel">
-                {{ tm("cancel") }}
-              </LjButton>
-            </template>
-          </div>
-          <LjProgress
-            v-if="downloading === week.date"
-            :value="progress"
-            :indeterminate="!progress"
-          />
-        </section>
-        <div v-else-if="loading" class="ms-muted">{{ tm("loading") }}</div>
+            <div class="ms-week__meta">
+              <template v-if="week">
+                {{ tm("saturday", { date: shortDate(week.date) }) }}
+                <template v-if="week.number">· #{{ week.number }}</template>
+                <template v-if="weekSize">· {{ weekSize }}</template>
+              </template>
+              <template v-else-if="loading">{{ tm("loading") }}</template>
+            </div>
+            <div class="ms-week__title">
+              {{ week?.title || (week ? tm("status_not_listed") : "") }}
+            </div>
 
-        <!-- Trimestre inteiro -->
-        <section v-if="entries.length" class="ms-quarter">
-          <div class="ms-quarter__title">{{ tm("quarter") }}</div>
-          <ul class="ms-list">
-            <li
-              v-for="entry in entries"
-              :key="entry.date"
-              class="ms-row"
-              :class="{ 'ms-row--current': entry.date === week?.date }"
-            >
-              <span class="ms-row__date">{{ shortDate(entry.date) }}</span>
-              <span class="ms-row__title">{{ entry.number }} · {{ entry.title }}</span>
-              <span class="ms-row__action">
+            <div class="ms-week__actions">
+              <template v-if="weekLocal">
                 <LjButton
-                  v-if="localFor(entry)"
-                  size="sm"
-                  variant="subtle"
+                  variant="primary"
                   :icon="ICONS.PROJECTION.START"
-                  @click="projectVideo(localFor(entry)!)"
+                  data-testid="mission-spotlight-project"
+                  @click="projectVideo(weekLocal)"
                 >
                   {{ tm("project") }}
                 </LjButton>
-                <span v-else-if="entry.membersOnly" class="ms-muted">
-                  <LjIcon :name="ICONS.ACTIONS.LOCK" :size="14" />
-                  {{ tm("status_members") }}
-                </span>
-                <LjButton
-                  v-else
-                  size="sm"
-                  variant="ghost"
-                  :icon="ICONS.ACTIONS.DOWNLOAD"
-                  :loading="downloading === entry.date"
-                  :disabled="!!downloading"
-                  @click="downloadDate(entry.date)"
-                >
-                  {{ tm("download") }}
+                <LjButton :icon="ICONS.PLAYER.PLAY" @click="togglePreview">
+                  {{ tm("preview") }}
                 </LjButton>
+              </template>
+              <a
+                v-else-if="week?.membersOnly"
+                class="ms-pill ms-pill--cta"
+                :href="LINKS.membership"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <LjIcon :name="ICONS.ACTIONS.LOCK" :size="16" />
+                {{ tm("link_members") }}
+              </a>
+              <template v-else-if="week?.listed">
+                <LjButton
+                  variant="primary"
+                  :icon="ICONS.ACTIONS.DOWNLOAD"
+                  :loading="downloading === week.date"
+                  data-testid="mission-spotlight-download"
+                  @click="downloadDate(week.date)"
+                >
+                  {{ downloading === week.date ? tm("downloading") : tm("download") }}
+                </LjButton>
+                <LjButton v-if="downloading === week.date" variant="ghost" @click="cancel">
+                  {{ tm("cancel") }}
+                </LjButton>
+              </template>
+            </div>
+          </section>
+
+          <!-- Trimestre inteiro, em blocos: cabe sem rolagem -->
+          <section class="ms-card ms-quarter">
+            <div class="ms-quarter__head">
+              <strong>{{ quarterTitle }}</strong>
+              <span v-if="entries.length" class="ms-muted">
+                {{ tm("released", { n: releasedCount, total: entries.length }) }}
               </span>
-            </li>
-          </ul>
-        </section>
+            </div>
+            <div class="ms-grid">
+              <button
+                v-for="entry in entries"
+                :key="entry.date"
+                type="button"
+                class="ms-tile"
+                :class="{
+                  'ms-tile--ok': !!localFor(entry),
+                  'ms-tile--lock': entry.membersOnly && !localFor(entry),
+                  'ms-tile--now': entry.date === week?.date,
+                }"
+                :title="`${shortDate(entry.date)} · ${entry.title}`"
+                :disabled="!!downloading && !localFor(entry)"
+                @click="onTile(entry)"
+              >
+                <span class="ms-tile__n">{{ entry.number }}</span>
+                <span class="ms-tile__t">{{ shortDate(entry.date) }} {{ entry.title }}</span>
+                <LjSpinner v-if="downloading === entry.date" :size="14" />
+                <LjIcon v-else :name="tileIcon(entry)" :size="15" />
+              </button>
+            </div>
+            <div class="ms-legend">
+              <span>
+                <LjIcon :name="ICONS.PROJECTION.START" :size="13" />
+                {{ tm("legend_ready") }}
+              </span>
+              <span>
+                <LjIcon :name="ICONS.ACTIONS.DOWNLOAD" :size="13" />
+                {{ tm("legend_download") }}
+              </span>
+              <span>
+                <LjIcon :name="ICONS.ACTIONS.LOCK" :size="13" />
+                {{ tm("legend_members") }}
+              </span>
+            </div>
+          </section>
+        </div>
       </template>
     </div>
   </ModuleContainer>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { module as manifest } from "../manifest";
 import ModuleContainer from "@/components/ModuleContainer.vue";
-import {
-  LjAlert,
-  LjButton,
-  LjChip,
-  LjField,
-  LjIcon,
-  LjProgress,
-  LjSelect,
-  LjSwitch,
-} from "@/components/ui";
+import { LjAlert, LjButton, LjIcon, LjProgress, LjSpinner } from "@/components/ui";
 import { ICONS } from "@/config/Icons";
 import { KEYS } from "@/constants/UserDataKeys";
 import { ModuleEnum } from "@/enums/ModuleEnum";
 import $userdata from "@/helpers/UserData";
+import $path from "@/helpers/Path";
+import { BROADCAST_TYPE } from "@/helpers/BroadcastTypes";
 import { launchString, launchBoolean } from "@/helpers/ModuleLaunch";
+import { useBroadcastListener } from "@/composables/useBroadcastListener";
 import { useModuleI18n } from "@/composables/useModuleI18n";
 import { useModuleLaunch } from "@/composables/useModuleLaunch";
 import {
+  DANIEL_PHOTO,
   LANGUAGES,
   LINKS,
   api,
@@ -194,19 +216,17 @@ import {
 const { tm } = useModuleI18n(ModuleEnum.MISSION_SPOTLIGHT);
 
 const supported = !!api();
-const lang = ref<SpotlightLang>(preferredLang());
-const quality = ref<SpotlightQuality>(preferredQuality());
-const autoDownload = ref(!!$userdata.get(KEYS.MODULES.MISSION_SPOTLIGHT.AUTO_DOWNLOAD, false));
+const photoFailed = ref(false);
 
-watch(lang, (v) => $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.LANGUAGE, v));
-watch(quality, (v) => $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.QUALITY, v));
-watch(autoDownload, (v) => $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.AUTO_DOWNLOAD, v));
-
-const langItems = computed(() => LANGUAGES.map((l) => ({ value: l, label: tm(`lang.${l}`) })));
-const qualityItems = computed(() => [
-  { value: "hd", label: tm("quality_hd") },
-  { value: "light", label: tm("quality_light") },
-]);
+/* Idioma e qualidade moram na faixa de cima (ribbon); aqui só se lê. */
+const lang = computed<SpotlightLang>(() => {
+  void $userdata.get(KEYS.MODULES.MISSION_SPOTLIGHT.LANGUAGE, "");
+  return preferredLang();
+});
+const quality = computed<SpotlightQuality>(() => {
+  void $userdata.get(KEYS.MODULES.MISSION_SPOTLIGHT.QUALITY, "");
+  return preferredQuality();
+});
 
 const week = ref<WeekInfo | null>(null);
 const entries = ref<QuarterEntry[]>([]);
@@ -215,16 +235,8 @@ const loading = ref(false);
 const downloading = ref<string | null>(null);
 const progress = ref(0);
 const errorText = ref("");
-
-const weekLocal = computed(() =>
-  week.value
-    ? pickLocal(
-        local.value.filter((v) => v.date === week.value!.date),
-        lang.value,
-        quality.value
-      )
-    : null
-);
+const previewing = ref(false);
+const previewEl = ref<HTMLVideoElement | null>(null);
 
 function localFor(entry: { date: string }): LocalVideo | null {
   return pickLocal(
@@ -232,6 +244,36 @@ function localFor(entry: { date: string }): LocalVideo | null {
     lang.value,
     quality.value
   );
+}
+
+const weekLocal = computed(() => (week.value ? localFor(week.value) : null));
+/* O `#t=` faz o vídeo parado mostrar um quadro do meio, como capa. */
+const previewUrl = computed(() =>
+  weekLocal.value ? `${$path.local(weekLocal.value.path)}#t=8` : ""
+);
+const weekSize = computed(() => {
+  const v = week.value?.videos?.find(
+    (x) =>
+      x.lang === lang.value && (quality.value === "light" ? x.height === 360 : x.height !== 360)
+  );
+  return v?.size ?? "";
+});
+const releasedCount = computed(() => entries.value.filter((e) => !e.membersOnly).length);
+const quarterTitle = computed(() => {
+  const date = week.value?.date;
+  if (!date) return "";
+  const [y, m] = date.split("-").map(Number);
+  return tm("quarter_title", { n: Math.ceil(m / 3), year: y });
+});
+
+watch([lang, quality], () => {
+  previewing.value = false;
+});
+
+function tileIcon(entry: QuarterEntry): string {
+  if (localFor(entry)) return ICONS.PROJECTION.START;
+  if (entry.membersOnly) return ICONS.ACTIONS.LOCK;
+  return ICONS.ACTIONS.DOWNLOAD;
 }
 
 function describeError(kind: string): string {
@@ -242,9 +284,9 @@ function describeError(kind: string): string {
   return tm("error_generic");
 }
 
-async function refresh(force = false): Promise<void> {
+async function refresh(): Promise<void> {
   const spotlight = api();
-  if (!spotlight || (loading.value && !force)) return;
+  if (!spotlight || loading.value) return;
   loading.value = true;
   errorText.value = "";
   try {
@@ -281,8 +323,40 @@ function cancel(): void {
 }
 
 async function projectVideo(video: LocalVideo): Promise<void> {
+  previewEl.value?.pause();
+  previewing.value = false;
   await project(video);
 }
+
+async function togglePreview(): Promise<void> {
+  previewing.value = !previewing.value;
+  await nextTick();
+  if (previewing.value) void previewEl.value?.play();
+  else previewEl.value?.pause();
+}
+
+function onTile(entry: QuarterEntry): void {
+  const video = localFor(entry);
+  if (video) void projectVideo(video);
+  else if (entry.membersOnly) window.open(LINKS.membership, "_blank", "noopener");
+  else void downloadDate(entry.date);
+}
+
+/** Projeta o sábado da semana, baixando antes se precisar. */
+async function projectWeek(): Promise<void> {
+  if (!week.value) await refresh();
+  if (!week.value?.listed || week.value.membersOnly) return;
+  const video = weekLocal.value ?? (await downloadDate(week.value.date));
+  if (video) await projectVideo(video);
+}
+
+useBroadcastListener(BROADCAST_TYPE.MODULE_RIBBON_ACTION, (payload: unknown) => {
+  const data = payload as { module?: string; action?: string } | null;
+  if (data?.module !== ModuleEnum.MISSION_SPOTLIGHT) return;
+  if (data.action === "refresh") void refresh();
+  else if (data.action === "project") void projectWeek();
+  else if (data.action === "open_folder") void api()?.openFolder();
+});
 
 let stopProgress: (() => void) | null = null;
 onMounted(() => {
@@ -303,14 +377,14 @@ onUnmounted(() => stopProgress?.());
 useModuleLaunch(ModuleEnum.MISSION_SPOTLIGHT, async ({ config, autoStart }) => {
   const l = launchString(config, "language");
   const q = launchString(config, "quality");
-  if (l && (LANGUAGES as string[]).includes(l)) lang.value = l as SpotlightLang;
-  if (q === "hd" || q === "light") quality.value = q;
+  if (l && (LANGUAGES as string[]).includes(l)) {
+    $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.LANGUAGE, l);
+  }
+  if (q === "hd" || q === "light") $userdata.set(KEYS.MODULES.MISSION_SPOTLIGHT.QUALITY, q);
   const shouldPlay = autoStart || launchBoolean(config, "auto_project") === true;
   if (!shouldPlay || !api()) return;
-  await refresh(true);
-  if (!week.value?.listed || week.value.membersOnly) return;
-  const video = weekLocal.value ?? (await downloadDate(week.value.date));
-  if (video) await project(video);
+  await refresh();
+  await projectWeek();
 });
 </script>
 
@@ -318,132 +392,242 @@ useModuleLaunch(ModuleEnum.MISSION_SPOTLIGHT, async ({ config, autoStart }) => {
 .ms-shell {
   display: flex;
   flex-direction: column;
-  gap: var(--lj-space-6);
+  gap: var(--lj-space-5);
   padding: var(--lj-space-6);
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
 }
 
+/* Créditos */
 .ms-credits {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--lj-space-5);
   align-items: center;
-  justify-content: space-between;
+  gap: var(--lj-space-6);
   padding: var(--lj-space-5) var(--lj-space-6);
+  border-radius: calc(var(--lj-ui-radius) * 2);
+  background: var(--lj-ui-accent-soft);
   border: var(--lj-ui-border);
-  border-radius: var(--lj-ui-radius);
-  background: var(--lj-surface-bg-soft);
+}
+.ms-credits__photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 2px solid var(--lj-ui-accent);
+}
+.ms-credits__photo--icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lj-ui-accent);
+  color: #fff;
 }
 .ms-credits__text {
   display: flex;
   flex-direction: column;
   gap: var(--lj-space-1);
-  min-width: 220px;
   flex: 1;
+  min-width: 0;
+}
+.ms-credits__text strong {
+  font-size: 1.1em;
+}
+.ms-credits__text span {
+  color: var(--lj-text-subtle);
 }
 .ms-credits__links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--lj-space-3);
 }
 
-.ms-link {
+.ms-pill {
   display: inline-flex;
   align-items: center;
   gap: var(--lj-space-2);
   height: var(--lj-ui-h-md);
-  padding: 0 var(--lj-space-5);
-  border: var(--lj-ui-border);
-  border-radius: var(--lj-ui-radius);
-  color: inherit;
+  padding: 0 var(--lj-space-6);
+  border-radius: 999px;
+  border: 1px solid var(--lj-ui-accent);
+  background: var(--lj-surface-bg);
+  color: var(--lj-ui-accent);
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color var(--lj-transition-fast);
 }
-.ms-link:hover {
+.ms-pill:hover {
   background: var(--lj-surface-bg-hover);
 }
-.ms-link:focus-visible {
+.ms-pill:focus-visible {
   outline: var(--lj-ui-focus);
 }
-.ms-link--accent {
-  border-color: var(--lj-ui-accent);
-  color: var(--lj-ui-accent);
+.ms-pill--cta {
+  background: var(--lj-ui-accent);
+  color: #fff;
+}
+.ms-pill--cta:hover {
+  background: var(--lj-ui-accent-hover);
 }
 
-.ms-muted {
-  color: var(--lj-text-subtle);
-  font-size: 0.9em;
+/* Duas colunas que ocupam o resto da altura, sem rolagem */
+.ms-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--lj-space-6);
+  flex: 1;
+  min-height: 0;
 }
-.ms-hint {
-  margin-top: calc(-1 * var(--lj-space-4));
-}
-
-.ms-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--lj-space-5);
-  align-items: flex-end;
-}
-.ms-options > :deep(*) {
-  min-width: 160px;
-}
-
-.ms-week {
+.ms-card {
   display: flex;
   flex-direction: column;
   gap: var(--lj-space-3);
   padding: var(--lj-space-6);
   border: var(--lj-ui-border);
+  border-radius: calc(var(--lj-ui-radius) * 2);
+  min-height: 0;
+}
+
+.ms-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
   border-radius: var(--lj-ui-radius);
-}
-.ms-week__head {
+  background: #000;
   display: flex;
-  gap: var(--lj-space-3);
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
-.ms-week__date {
-  font-weight: 600;
+.ms-thumb__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ms-thumb__icon {
+  color: rgba(255, 255, 255, 0.5);
+}
+.ms-thumb__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.ms-badge {
+  position: absolute;
+  left: var(--lj-space-4);
+  top: var(--lj-space-4);
+  padding: var(--lj-space-1) var(--lj-space-5);
+  border-radius: 999px;
+  font-size: 0.85em;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+.ms-badge--ok {
+  background: var(--lj-success);
+}
+.ms-badge--lock {
+  background: var(--lj-ui-accent);
+}
+
+.ms-week__meta,
+.ms-muted {
+  color: var(--lj-text-subtle);
+  font-size: 0.9em;
 }
 .ms-week__title {
-  font-size: 1.25em;
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.25;
 }
 .ms-week__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--lj-space-4);
   align-items: center;
+  margin-top: auto;
 }
 
-.ms-quarter__title {
-  font-weight: 600;
-  margin-bottom: var(--lj-space-3);
-}
-.ms-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.ms-quarter__head {
   display: flex;
-  flex-direction: column;
-}
-.ms-row {
-  display: grid;
-  grid-template-columns: 3.5em 1fr auto;
+  justify-content: space-between;
+  align-items: baseline;
   gap: var(--lj-space-4);
+}
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lj-space-2);
+  align-content: start;
+}
+.ms-tile {
+  display: flex;
   align-items: center;
+  gap: var(--lj-space-3);
+  min-width: 0;
   padding: var(--lj-space-2) var(--lj-space-3);
+  border: var(--lj-ui-border);
   border-radius: var(--lj-ui-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.9em;
+  transition: background-color var(--lj-transition-fast);
 }
-.ms-row--current {
-  background: var(--lj-ui-accent-soft);
+.ms-tile:hover:not(:disabled) {
+  background: var(--lj-surface-bg-hover);
 }
-.ms-row__date {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
+.ms-tile:focus-visible {
+  outline: var(--lj-ui-focus);
 }
-.ms-row__title {
+.ms-tile:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.ms-tile__n {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+  background: var(--lj-surface-bg-soft);
+}
+.ms-tile__t {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.ms-tile--ok {
+  border-color: transparent;
+  background: var(--lj-success-soft);
+}
+.ms-tile--ok .ms-tile__n {
+  background: var(--lj-success);
+  color: #fff;
+}
+.ms-tile--lock {
+  color: var(--lj-text-subtle);
+}
+.ms-tile--now {
+  box-shadow: inset 0 0 0 2px var(--lj-ui-accent);
+}
+.ms-legend {
+  display: flex;
+  gap: var(--lj-space-6);
+  margin-top: auto;
+  color: var(--lj-text-subtle);
+  font-size: 0.85em;
+}
+.ms-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lj-space-1);
 }
 </style>

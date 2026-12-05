@@ -20,6 +20,13 @@ export const LINKS = {
   membership: "https://www.youtube.com/@daniellocutor/join",
 } as const;
 
+/**
+ * Foto do Daniel, da página "Sobre" do site dele (ele autorizou o uso). Vem do
+ * site, não do repositório: sem internet o módulo mostra o ícone no lugar.
+ */
+export const DANIEL_PHOTO =
+  "https://www.daniellocutor.com.br/wp-content/uploads/2017/06/10407393_10152821721499409_953464508966670029_n1.jpg";
+
 export type SpotlightLang = "pt" | "es" | "en" | "fr" | "zh";
 export type SpotlightQuality = "hd" | "light";
 
@@ -82,6 +89,7 @@ interface Api {
     quality: SpotlightQuality;
   }): Promise<DownloadResult>;
   cancel(opts?: { date?: string }): Promise<boolean>;
+  openFolder(): Promise<{ ok: boolean; error: string | null }>;
   onProgress(cb: (p: { date: string; received: number; total: number }) => void): () => void;
 }
 

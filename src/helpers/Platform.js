@@ -210,7 +210,7 @@ export default {
    * Informativo Mundial das Missões baixado do blog do Daniel Gonçalves.
    * null no browser/PWA — lá o módulo só mostra os links do site.
    *
-   * @returns {{ week, quarter, local, download, cancel, onProgress } | null}
+   * @returns {{ week, quarter, local, download, cancel, openFolder, onProgress } | null}
    */
   get missionSpotlight() {
     return api?.missionSpotlight ?? null;
