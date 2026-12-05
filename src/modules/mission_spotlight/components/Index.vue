@@ -46,12 +46,12 @@
 
         <div class="ms-cols">
           <!-- Sábado desta semana -->
-          <section class="ms-card ms-week" data-testid="mission-spotlight-week">
+          <section class="ms-card ms-shown" data-testid="mission-spotlight-shown">
             <div class="ms-thumb">
               <video
-                v-if="weekLocal"
+                v-if="shownLocal"
                 ref="previewEl"
-                :key="weekLocal.path"
+                :key="shownLocal.path"
                 class="ms-thumb__video"
                 :src="previewUrl"
                 preload="metadata"
@@ -59,14 +59,14 @@
                 @ended="previewing = false"
               />
               <LjIcon v-else :icon="ICONS.PLAYER.PLAY" :size="40" class="ms-thumb__icon" />
-              <span v-if="weekLocal && !previewing" class="ms-badge ms-badge--ok">
-                {{ tm("status_ready") }} · {{ tm(`lang.${weekLocal.lang}`) }} ·
-                {{ weekLocal.quality === "light" ? "360p" : "Full HD" }}
+              <span v-if="shownLocal && !previewing" class="ms-badge ms-badge--ok">
+                {{ tm("status_ready") }} · {{ tm(`lang.${shownLocal.lang}`) }} ·
+                {{ shownLocal.quality === "light" ? "360p" : "Full HD" }}
               </span>
-              <span v-else-if="week?.membersOnly" class="ms-badge ms-badge--lock">
+              <span v-else-if="shown?.membersOnly" class="ms-badge ms-badge--lock">
                 {{ tm("status_members") }}
               </span>
-              <span v-else-if="week?.listed && !weekLocal" class="ms-badge">
+              <span v-else-if="shown?.listed && !shownLocal" class="ms-badge">
                 {{ tm("not_downloaded") }}
               </span>
             </div>
@@ -85,24 +85,24 @@
             </div>
 
             <div class="ms-week__meta">
-              <template v-if="week">
-                {{ tm("saturday", { date: shortDate(week.date) }) }}
-                <template v-if="week.number">· #{{ week.number }}</template>
-                <template v-if="weekSize">· {{ weekSize }}</template>
+              <template v-if="shown">
+                {{ tm("saturday", { date: shortDate(shown.date) }) }}
+                <template v-if="shown.number">· #{{ shown.number }}</template>
+                <template v-if="shownSize">· {{ shownSize }}</template>
               </template>
               <template v-else-if="loading">{{ tm("loading") }}</template>
             </div>
             <div class="ms-week__title">
-              {{ week?.title || (week ? tm("status_not_listed") : "") }}
+              {{ shown?.title || (shown ? tm("status_not_listed") : "") }}
             </div>
 
             <div class="ms-week__actions">
-              <template v-if="weekLocal">
+              <template v-if="shownLocal">
                 <LjButton
                   variant="primary"
                   :icon="ICONS.PROJECTION.START"
                   data-testid="mission-spotlight-project"
-                  @click="projectVideo(weekLocal)"
+                  @click="projectVideo(shownLocal)"
                 >
                   {{ tm("project") }}
                 </LjButton>
@@ -111,7 +111,7 @@
                 </LjButton>
               </template>
               <a
-                v-else-if="week?.membersOnly"
+                v-else-if="shown?.membersOnly"
                 class="ms-pill ms-pill--cta"
                 :href="LINKS.membership"
                 target="_blank"
@@ -120,17 +120,17 @@
                 <LjIcon :icon="ICONS.ACTIONS.LOCK" :size="16" />
                 {{ tm("link_members") }}
               </a>
-              <template v-else-if="week?.listed">
+              <template v-else-if="shown?.listed">
                 <LjButton
                   variant="primary"
                   :icon="ICONS.ACTIONS.DOWNLOAD"
-                  :loading="downloading === week.date"
+                  :loading="downloading === shown.date"
                   data-testid="mission-spotlight-download"
-                  @click="downloadDate(week.date)"
+                  @click="downloadDate(shown.date)"
                 >
-                  {{ downloading === week.date ? tm("downloading") : tm("download") }}
+                  {{ downloading === shown.date ? tm("downloading") : tm("download") }}
                 </LjButton>
-                <LjButton v-if="downloading === week.date" variant="ghost" @click="cancel">
+                <LjButton v-if="downloading === shown.date" variant="ghost" @click="cancel">
                   {{ tm("cancel") }}
                 </LjButton>
               </template>
@@ -146,25 +146,39 @@
               </span>
             </div>
             <div class="ms-grid">
-              <button
+              <div
                 v-for="entry in entries"
                 :key="entry.date"
-                type="button"
+                role="button"
+                tabindex="0"
                 class="ms-tile"
                 :class="{
                   'ms-tile--ok': !!localFor(entry),
                   'ms-tile--lock': entry.membersOnly && !localFor(entry),
                   'ms-tile--now': entry.date === week?.date,
+                  'ms-tile--selected': entry.date === shown?.date,
                 }"
                 :title="`${shortDate(entry.date)} · ${entry.title}`"
-                :disabled="!!downloading && !localFor(entry)"
-                @click="onTile(entry)"
+                @click="select(entry)"
+                @keydown.enter.prevent="select(entry)"
+                @keydown.space.prevent="select(entry)"
               >
                 <span class="ms-tile__n">{{ entry.number }}</span>
                 <span class="ms-tile__t">{{ shortDate(entry.date) }} {{ entry.title }}</span>
                 <LjSpinner v-if="downloading === entry.date" :size="14" />
-                <LjIcon v-else :icon="tileIcon(entry)" :size="15" />
-              </button>
+                <LjButton
+                  v-else
+                  class="ms-tile__act"
+                  variant="ghost"
+                  size="sm"
+                  icon-only
+                  :icon="tileIcon(entry)"
+                  :aria-label="tileActionLabel(entry)"
+                  :title="tileActionLabel(entry)"
+                  :disabled="!!downloading && !localFor(entry) && !entry.membersOnly"
+                  @click.stop="onTileAction(entry)"
+                />
+              </div>
             </div>
             <div class="ms-legend">
               <span>
@@ -255,12 +269,35 @@ function localFor(entry: { date: string }): LocalVideo | null {
 }
 
 const weekLocal = computed(() => (week.value ? localFor(week.value) : null));
+
+/*
+ * O quadro da esquerda mostra o sábado escolhido num bloco do trimestre, ou o
+ * desta semana. Clicar no bloco só escolhe; quem baixa ou projeta é o ícone.
+ */
+const selectedDate = ref<string | null>(null);
+interface ShownSaturday {
+  date: string;
+  number?: number;
+  title?: string;
+  listed: boolean;
+  membersOnly?: boolean;
+  videos?: WeekInfo["videos"];
+}
+const shown = computed<ShownSaturday | null>(() => {
+  if (selectedDate.value && selectedDate.value !== week.value?.date) {
+    const entry = entries.value.find((e) => e.date === selectedDate.value);
+    if (entry) return { ...entry, listed: true };
+  }
+  return week.value;
+});
+const shownLocal = computed(() => (shown.value ? localFor(shown.value) : null));
 /* O `#t=` faz o vídeo parado mostrar um quadro do meio, como capa. */
 const previewUrl = computed(() =>
-  weekLocal.value ? `${$path.local(weekLocal.value.path)}#t=8` : ""
+  shownLocal.value ? `${$path.local(shownLocal.value.path)}#t=8` : ""
 );
-const weekSize = computed(() => {
-  const v = week.value?.videos?.find(
+/* O tamanho só é conhecido do sábado da semana (a página dele já foi lida). */
+const shownSize = computed(() => {
+  const v = shown.value?.videos?.find(
     (x) =>
       x.lang === lang.value && (quality.value === "light" ? x.height === 360 : x.height !== 360)
   );
@@ -274,7 +311,7 @@ const quarterTitle = computed(() => {
   return tm("quarter_title", { n: Math.ceil(m / 3), year: y });
 });
 
-watch([lang, quality], () => {
+watch([lang, quality, selectedDate], () => {
   previewing.value = false;
 });
 
@@ -344,7 +381,17 @@ async function togglePreview(): Promise<void> {
   else previewEl.value?.pause();
 }
 
-function onTile(entry: QuarterEntry): void {
+function select(entry: QuarterEntry): void {
+  selectedDate.value = entry.date;
+}
+
+function tileActionLabel(entry: QuarterEntry): string {
+  if (localFor(entry)) return tm("project");
+  if (entry.membersOnly) return tm("link_members");
+  return tm("download");
+}
+
+function onTileAction(entry: QuarterEntry): void {
   const video = localFor(entry);
   if (video) void projectVideo(video);
   else if (entry.membersOnly) window.open(LINKS.membership, "_blank", "noopener");
@@ -592,15 +639,11 @@ useModuleLaunch(ModuleEnum.MISSION_SPOTLIGHT, async ({ config, autoStart }) => {
   font-size: 0.9em;
   transition: background-color var(--lj-transition-fast);
 }
-.ms-tile:hover:not(:disabled) {
+.ms-tile:hover {
   background: var(--lj-surface-bg-hover);
 }
 .ms-tile:focus-visible {
   outline: var(--lj-ui-focus);
-}
-.ms-tile:disabled {
-  cursor: default;
-  opacity: 0.6;
 }
 .ms-tile__n {
   flex: none;
@@ -631,8 +674,16 @@ useModuleLaunch(ModuleEnum.MISSION_SPOTLIGHT, async ({ config, autoStart }) => {
 .ms-tile--lock {
   color: var(--lj-text-subtle);
 }
-.ms-tile--now {
+.ms-tile--now .ms-tile__n {
+  outline: 2px solid var(--lj-ui-accent);
+  outline-offset: 1px;
+}
+.ms-tile--selected {
   box-shadow: inset 0 0 0 2px var(--lj-ui-accent);
+}
+.ms-tile__act {
+  flex: none;
+  margin: calc(-1 * var(--lj-space-1)) 0;
 }
 .ms-legend {
   display: flex;
