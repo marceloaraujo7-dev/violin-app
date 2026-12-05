@@ -69,12 +69,19 @@
               <span v-else-if="week?.listed && !weekLocal" class="ms-badge">
                 {{ tm("not_downloaded") }}
               </span>
-              <LjProgress
-                v-if="downloading && downloading === week?.date"
-                class="ms-thumb__progress"
-                :value="progress"
-                :indeterminate="!progress"
-              />
+            </div>
+
+            <!-- Fora do quadro preto: a barra azul some em cima do vídeo escuro. -->
+            <div v-if="downloading" class="ms-progress" data-testid="mission-spotlight-progress">
+              <LjProgress :value="progress" :indeterminate="!progress" :height="8" />
+              <span class="ms-progress__text">
+                {{ tm("downloading") }}
+                <template v-if="downloading !== week?.date">
+                  {{ tm("saturday", { date: shortDate(downloading) }) }}
+                </template>
+                <template v-if="progress">{{ progress }}%</template>
+                <template v-if="progressDetail">· {{ progressDetail }}</template>
+              </span>
             </div>
 
             <div class="ms-week__meta">
@@ -234,6 +241,7 @@ const local = ref<LocalVideo[]>([]);
 const loading = ref(false);
 const downloading = ref<string | null>(null);
 const progress = ref(0);
+const progressDetail = ref("");
 const errorText = ref("");
 const previewing = ref(false);
 const previewEl = ref<HTMLVideoElement | null>(null);
@@ -304,6 +312,7 @@ async function downloadDate(date: string): Promise<LocalVideo | null> {
   if (downloading.value) return null;
   downloading.value = date;
   progress.value = 0;
+  progressDetail.value = "";
   errorText.value = "";
   try {
     const result = await download({ date, lang: lang.value, quality: quality.value });
@@ -362,9 +371,12 @@ let stopProgress: (() => void) | null = null;
 onMounted(() => {
   stopProgress =
     api()?.onProgress((p) => {
-      if (p.date === downloading.value && p.total) {
-        progress.value = Math.round((p.received / p.total) * 100);
-      }
+      if (p.date !== downloading.value) return;
+      const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",");
+      if (p.total) progress.value = Math.round((p.received / p.total) * 100);
+      progressDetail.value = p.total
+        ? `${mb(p.received)} / ${mb(p.total)} MB`
+        : `${mb(p.received)} MB`;
     }) ?? null;
   void refresh();
 });
@@ -508,11 +520,15 @@ useModuleLaunch(ModuleEnum.MISSION_SPOTLIGHT, async ({ config, autoStart }) => {
 .ms-thumb__icon {
   color: rgba(255, 255, 255, 0.5);
 }
-.ms-thumb__progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.ms-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lj-space-2);
+}
+.ms-progress__text {
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lj-text-subtle);
 }
 .ms-badge {
   position: absolute;
