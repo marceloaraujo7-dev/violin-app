@@ -117,6 +117,8 @@ export const contextualPages: RibbonPage[] = [
             type: "screen",
             feature: PROJECTION_TYPE.FILE,
             route: PROJECTION_URL.FILE,
+            /* O "Projetar" é o do grupo Ações: aqui só se escolhe o monitor. */
+            pickOnly: true,
             icon: ICONS.PROJECTION.START,
             label: "ribbon.btn.project",
             color: "#1b4f8a",
