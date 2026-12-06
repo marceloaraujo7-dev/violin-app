@@ -46,7 +46,7 @@ export const KEYS = {
   MODULES: {
     /** Informativo Mundial das Missões: idioma, qualidade e download automático do sábado. */
     SATURDAY_VIDEOS: {
-      /** Série aberta no módulo: "informativo" | "provai" | "health" | "folder". */
+      /** Série aberta no módulo: "informativo" | "provai" | "health" | "verdade" | "folder". */
       SOURCE: `${MODULES_SATURDAY_VIDEOS}.source`,
       /** Lista do trimestre em "cards" (miniaturas) ou "list" (blocos). */
       VIEW: `${MODULES_SATURDAY_VIDEOS}.view`,
@@ -57,6 +57,7 @@ export const KEYS = {
       AUTO_DOWNLOAD_INFORMATIVO: `${MODULES_SATURDAY_VIDEOS}.auto_download`,
       AUTO_DOWNLOAD_PROVAI: `${MODULES_SATURDAY_VIDEOS}.auto_download_provai`,
       AUTO_DOWNLOAD_HEALTH: `${MODULES_SATURDAY_VIDEOS}.auto_download_health`,
+      AUTO_DOWNLOAD_VERDADE: `${MODULES_SATURDAY_VIDEOS}.auto_download_verdade`,
       /** "Da minha pasta": caminho escolhido. */
       FOLDER: `${MODULES_SATURDAY_VIDEOS}.folder`,
     },

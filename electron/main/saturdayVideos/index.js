@@ -22,11 +22,12 @@ const { pipeline } = require("stream/promises");
 const { extractZip } = require("../onlineVideo/unzip.js");
 const informativo = require("./sources/informativo.js");
 const { provai, health } = require("./sources/dsa.js");
+const verdade = require("./sources/verdade.js");
 
 /** Página lida há pouco não é buscada de novo. */
 const PAGE_TTL_MS = 10 * 60 * 1000;
 
-const DEFAULT_SOURCES = [informativo, provai, health];
+const DEFAULT_SOURCES = [informativo, provai, health, verdade];
 
 function failure(kind, extra = {}) {
   return { ok: false, error: { kind, ...extra } };
@@ -52,7 +53,14 @@ function upcomingSaturday(now = new Date()) {
  * pastas temporárias e fontes; o app usa o `net.fetch` do Electron (proxy e
  * certificados do sistema) e as pastas de `paths.js`.
  */
-function createService({ fetch, videosDir, tempDir, now = () => new Date(), sources = DEFAULT_SOURCES }) {
+function createService({
+  fetch,
+  videosDir,
+  tempDir,
+  now = () => new Date(),
+  sources = DEFAULT_SOURCES,
+  youtube = null,
+}) {
   const byId = new Map(sources.map((s) => [s.id, s]));
   const pageCache = new Map();
   const inflight = new Map();
@@ -158,12 +166,13 @@ function createService({ fetch, videosDir, tempDir, now = () => new Date(), sour
         source: source.id,
         date: target,
         quarterUrl: url,
-        entries: entries.map(({ number, title, date: d, membersOnly, size }) => ({
+        entries: entries.map(({ number, title, date: d, membersOnly, size, thumb }) => ({
           number,
           title,
           date: d,
           membersOnly: !!membersOnly,
           size: size ?? null,
+          thumb: thumb ?? null,
           local: local.filter((f) => f.date === d),
         })),
       };
@@ -256,9 +265,18 @@ function createService({ fetch, videosDir, tempDir, now = () => new Date(), sour
     const work = path.join(tempDir(), `${source.id}-${key}-${process.pid}-${Date.now()}`);
     fs.mkdirSync(work, { recursive: true });
     try {
-      const raw = path.join(work, source.archive === "zip" ? "download.zip" : "download.bin");
-      const got = await downloadTo(pick.url, raw, onProgress, signal);
       let video = null;
+      let got = null;
+      const raw = path.join(work, source.archive === "zip" ? "download.zip" : "download.bin");
+      if (source.archive === "youtube") {
+        // Mesmo yt-dlp do Vídeos On-line; o arquivo pronto é copiado para a pasta da série.
+        if (!youtube) return failure("unsupported");
+        const res = await youtube.download(pick.youtubeId, onProgress, signal);
+        if (!res.ok) return failure(signal?.aborted ? "cancelled" : res.kind || "network");
+        video = res.path;
+      } else {
+        got = await downloadTo(pick.url, raw, onProgress, signal);
+      }
       if (source.archive === "zip") {
         try {
           const unpacked = path.join(work, "unzipped");
@@ -266,9 +284,9 @@ function createService({ fetch, videosDir, tempDir, now = () => new Date(), sour
           video = findVideo(unpacked);
         } catch {
           // Alguma semana pode vir o .mp4 direto, sem zip.
-          if (/\.(mp4|m4v|mov)(\?|$)/i.test(got.finalUrl || "")) video = raw;
+          if (/\.(mp4|m4v|mov)(\?|$)/i.test(got?.finalUrl || "")) video = raw;
         }
-      } else {
+      } else if (source.archive !== "youtube") {
         video = raw;
       }
       if (!video) return failure("bad_file");
@@ -294,6 +312,7 @@ function createService({ fetch, videosDir, tempDir, now = () => new Date(), sour
       };
       fs.writeFileSync(path.join(rootDir(source), `${key}.json`), JSON.stringify(meta, null, 2));
       prune(source);
+      if (source.archive === "youtube") await youtube.release?.(pick.youtubeId);
       return { ok: true, cached: false, ...meta, source: source.id, path: dest };
     } catch (error) {
       if (signal?.aborted) return failure("cancelled");
@@ -393,6 +412,42 @@ function listVideoFolder(dir) {
   return { ok: true, dir, files };
 }
 
+/**
+ * Download pelo YouTube com o gerenciador do Vídeos On-line (yt-dlp e ffmpeg já
+ * instalados e atualizados por ele). Vídeo que não estava no cache antes sai
+ * de lá depois de copiado: fica só na pasta da série, sem ocupar espaço dobrado.
+ */
+function youtubeAdapter() {
+  const onlineVideo = require("../onlineVideo/index.js");
+  const hadBefore = new Set();
+  return {
+    async download(id, onProgress, signal) {
+      const manager = onlineVideo.getManager();
+      if (manager.store.has(id)) hadBefore.add(id);
+      const stop = () => manager.cancel(id);
+      signal?.addEventListener("abort", stop, { once: true });
+      try {
+        const res = await manager.ensure(id, { priority: "foreground", keep: false }, (p) => {
+          if (typeof p.percent === "number") onProgress?.({ percent: Math.round(p.percent) });
+        });
+        if (!res?.ok) return { ok: false, kind: res?.error?.kind === "cancelled" ? "cancelled" : "network" };
+        const file = await onlineVideo.fileFor(id);
+        return file ? { ok: true, path: file } : { ok: false, kind: "bad_file" };
+      } finally {
+        signal?.removeEventListener("abort", stop);
+      }
+    },
+    async release(id) {
+      if (hadBefore.has(id)) return;
+      try {
+        await onlineVideo.getManager().remove(id);
+      } catch {
+        /* fica no cache do Vídeos On-line; a limpeza dele cuida */
+      }
+    },
+  };
+}
+
 let service = null;
 
 function defaultService() {
@@ -404,6 +459,7 @@ function defaultService() {
       fetch: (url, init) => electron.net.fetch(url, init),
       videosDir: () => paths.videosDir(),
       tempDir: () => path.join(paths.dataDir(), "temp", "downloads", "saturday-videos"),
+      youtube: youtubeAdapter(),
     });
   }
   return service;

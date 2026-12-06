@@ -398,6 +398,7 @@ export const UTILITY_MODULES: UtilityModuleSpec[] = [
           { value: "informativo", label: "saturday_series_informativo" },
           { value: "provai", label: "saturday_series_provai" },
           { value: "health", label: "saturday_series_health" },
+          { value: "verdade", label: "saturday_series_verdade" },
         ],
       },
       {

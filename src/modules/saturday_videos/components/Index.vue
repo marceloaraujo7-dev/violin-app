@@ -91,6 +91,13 @@
                 :controls="previewing"
                 @ended="previewing = false"
               />
+              <img
+                v-else-if="hero.thumb"
+                class="sv-hero__video"
+                :src="hero.thumb"
+                alt=""
+                referrerpolicy="no-referrer"
+              />
               <LjIcon
                 v-else
                 :icon="hero.locked ? ICONS.ACTIONS.LOCK : currentIcon"
@@ -194,6 +201,7 @@
                 :date="item.date ? shortDate(item.date) : undefined"
                 :icon="currentIcon"
                 :thumb-url="item.url ? `${item.url}#t=8` : undefined"
+                :thumb-image="item.thumb ?? undefined"
                 :ready="!!item.url"
                 :size-bytes="item.sizeBytes"
                 :locked="item.locked"
@@ -286,6 +294,7 @@ import {
   optionsFor,
   pickLocal,
   project,
+  progressOf,
   projectFolderFile,
   shortDate,
   type FolderFile,
@@ -331,6 +340,7 @@ const weeks = reactive<Record<SourceId, WeekInfo | { ok: false } | null>>({
   informativo: null,
   provai: null,
   health: null,
+  verdade: null,
 });
 const entries = ref<QuarterEntry[]>([]);
 const local = ref<LocalVideo[]>([]);
@@ -365,6 +375,8 @@ interface Item {
   url?: string;
   sizeBytes?: number | null;
   size?: string | null;
+  /** Miniatura da fonte antes de baixar (YouTube). */
+  thumb?: string | null;
   locked: boolean;
   listed: boolean;
   isWeek: boolean;
@@ -404,6 +416,7 @@ const items = computed<Item[]>(() => {
       url: video ? $path.local(video.path) : undefined,
       sizeBytes: video?.size ?? null,
       size: e.size,
+      thumb: e.thumb ?? null,
       locked: e.membersOnly && !video,
       listed: true,
       isWeek: e.date === week.value?.date,

@@ -10,6 +10,8 @@
  * - Provai e Vede — Mordomia Cristã, portal oficial de downloads da DSA (com
  *   versão em LIBRAS).
  * - Momento Vida e Saúde — Saúde da DSA com a TV Novo Tempo, mesmo portal.
+ * - Verdade Seja Dita — União Leste Brasileira, só no YouTube (baixado com o
+ *   yt-dlp do Vídeos On-line).
  * - Da minha pasta — vídeos que a igreja já tem no computador.
  */
 import Platform from "@/helpers/Platform";
@@ -22,7 +24,7 @@ import { useBackgroundTasks } from "@/composables/useBackgroundTasks";
 import { KEYS } from "@/constants/UserDataKeys";
 import { ICONS } from "@/config/Icons";
 
-export type SourceId = "informativo" | "provai" | "health";
+export type SourceId = "informativo" | "provai" | "health" | "verdade";
 export type ViewId = SourceId | "folder";
 
 export type SpotlightLang = "pt" | "es" | "en" | "fr" | "zh";
@@ -109,6 +111,27 @@ export const SOURCES: SourceInfo[] = [
       ],
     },
   },
+  {
+    id: "verdade",
+    icon: ICONS.SATURDAY_VIDEOS.VERDADE,
+    autoDownloadKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_VERDADE,
+    credits: {
+      key: "verdade",
+      icon: ICONS.SATURDAY_VIDEOS.VERDADE,
+      links: [
+        {
+          key: "link_site",
+          url: "https://videos.adventistas.org/pt/editoria/biblia/verdade-seja-dita-2026/",
+          icon: ICONS.UI.WEB,
+        },
+        {
+          key: "link_youtube",
+          url: "https://www.youtube.com/playlist?list=PLHf90V1bQVoo0UCgh_BcESZmsJdMsTz0X",
+          icon: ICONS.MEDIA.YOUTUBE,
+        },
+      ],
+    },
+  },
 ];
 
 export interface LocalVideo {
@@ -148,6 +171,8 @@ export interface QuarterEntry {
   date: string;
   membersOnly: boolean;
   size: string | null;
+  /** Miniatura da fonte (YouTube), antes de baixar. */
+  thumb?: string | null;
   local: LocalVideo[];
 }
 
@@ -174,9 +199,7 @@ interface Request {
 
 interface Api {
   week(opts: Request): Promise<WeekInfo | Failure>;
-  quarter(
-    opts: Request
-  ): Promise<
+  quarter(opts: Request): Promise<
     | {
         ok: true;
         source: SourceId;
@@ -209,7 +232,7 @@ export function api(): Api | null {
 }
 
 export function isSource(id: unknown): id is SourceId {
-  return id === "informativo" || id === "provai" || id === "health";
+  return id === "informativo" || id === "provai" || id === "health" || id === "verdade";
 }
 
 export function currentView(): ViewId {
@@ -265,6 +288,20 @@ export function pickLocal(
   return local.find((v) => v.variant === variantFor(source, options)) ?? null;
 }
 
+/** Porcentagem e texto de um aviso de progresso (com bytes, ou só a porcentagem do YouTube). */
+export function progressOf(p: { received?: number; total?: number; percent?: number }): {
+  progress: number;
+  detail: string;
+} {
+  if (typeof p.percent === "number") return { progress: Math.round(p.percent), detail: "" };
+  const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",");
+  const received = p.received ?? 0;
+  return {
+    progress: p.total ? Math.round((received / p.total) * 100) : 0,
+    detail: p.total ? `${mb(received)} / ${mb(p.total)} MB` : `${mb(received)} MB`,
+  };
+}
+
 function say(key: string, params?: Record<string, unknown>): string {
   const t = i18nAtual()?.global?.t as
     | ((k: string, p?: Record<string, unknown>) => string)
@@ -296,11 +333,7 @@ export async function download(req: {
       tasks.registerTask(taskId, label, () => void sv.cancel({ source: req.source, date: p.date }));
       registered = true;
     }
-    const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",");
-    tasks.updateTask(taskId, {
-      progress: p.total ? Math.round((p.received / p.total) * 100) : 0,
-      detail: p.total ? `${mb(p.received)} / ${mb(p.total)} MB` : `${mb(p.received)} MB`,
-    });
+    tasks.updateTask(taskId, progressOf(p));
   });
   try {
     const result = await sv.download({ source: req.source, date: req.date, options });

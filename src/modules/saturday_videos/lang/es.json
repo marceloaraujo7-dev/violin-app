@@ -1,11 +1,12 @@
 {
   "title": "Videos del Sábado",
-  "description": "Los videos del culto del sábado — Informativo Mundial, Provai e Vede, Momento Vida e Saúde — listos para proyectar.",
+  "description": "Los videos del culto del sábado — Informativo Mundial, Provai e Vede, Momento Vida e Saúde, Verdade Seja Dita — listos para proyectar.",
   "series_title": "Series",
   "series": {
     "informativo": "Informativo Mundial",
     "provai": "Provai e Vede",
     "health": "Momento Vida e Saúde",
+    "verdade": "Verdade Seja Dita",
     "folder": "De mi carpeta"
   },
   "credits": {
@@ -20,6 +21,10 @@
     "health": {
       "title": "Momento Vida e Saúde · TV Novo Tempo",
       "text": "Programa Vida e Saúde de Novo Tempo, distribuido por la DSA a las iglesias."
+    },
+    "verdade": {
+      "title": "Verdade Seja Dita · Unión Este Brasileña",
+      "text": "Estudio semanal de las creencias de la iglesia (antiguo Minuto Profético). Videos del canal Adventistas Brasil."
     }
   },
   "link_site": "Sitio",

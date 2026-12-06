@@ -28,6 +28,15 @@
         muted
         tabindex="-1"
       />
+      <img
+        v-else-if="thumbImage && !imageFailed"
+        class="sv-card__video"
+        :src="thumbImage"
+        alt=""
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        @error="imageFailed = true"
+      />
       <LjIcon v-else :icon="locked ? ICONS.ACTIONS.LOCK : icon" :size="22" class="sv-card__icon" />
 
       <span v-if="downloading" class="sv-card__badge sv-card__badge--progress">
@@ -82,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { LjButton, LjChip, LjIcon, LjProgress } from "@/components/ui";
 import { ICONS } from "@/config/Icons";
 import { useModuleI18n } from "@/composables/useModuleI18n";
@@ -96,6 +105,8 @@ const props = withDefaults(
     icon: string;
     /** Caminho `louvorja://local/...` do vídeo baixado: vira a miniatura. */
     thumbUrl?: string;
+    /** Miniatura da fonte (YouTube) enquanto o vídeo não foi baixado. */
+    thumbImage?: string;
     ready?: boolean;
     sizeBytes?: number | null;
     locked?: boolean;
@@ -120,6 +131,7 @@ defineEmits<{
 }>();
 
 const { tm } = useModuleI18n(ModuleEnum.SATURDAY_VIDEOS);
+const imageFailed = ref(false);
 
 const sizeLabel = computed(() =>
   props.sizeBytes ? formatBytes(props.sizeBytes) : tm("status_ready")

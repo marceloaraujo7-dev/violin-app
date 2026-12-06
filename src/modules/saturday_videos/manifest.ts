@@ -16,7 +16,8 @@ const SOURCE = KEYS.MODULES.SATURDAY_VIDEOS.SOURCE;
 /**
  * Vídeos do Sábado: os vídeos que entram em momentos fixos do culto —
  * Informativo Mundial (Daniel Gonçalves, com autorização dele), Provai e Vede e
- * Momento Vida e Saúde (portal da DSA) — e os da própria pasta da igreja.
+ * Momento Vida e Saúde (portal da DSA), Verdade Seja Dita (YouTube) — e os da
+ * própria pasta da igreja.
  */
 export const module: Module = {
   id: moduleId,
@@ -124,6 +125,14 @@ export const contextualPages: RibbonPage[] = [
             optionKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_HEALTH,
             defaultValue: false,
             ...forSource("health"),
+          },
+          {
+            id: `${moduleId}_auto_verdade`,
+            type: "switch",
+            label: `${modulePath}.ribbon.auto_download`,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_VERDADE,
+            defaultValue: false,
+            ...forSource("verdade"),
           },
           {
             id: `${moduleId}_refresh`,

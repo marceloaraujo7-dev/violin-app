@@ -267,3 +267,75 @@ describe("Vídeos do Sábado — da minha pasta", () => {
     });
   });
 });
+
+describe("Vídeos do Sábado — Verdade Seja Dita (YouTube)", () => {
+  const verdade = require("../saturdayVideos/sources/verdade.js");
+  const FEED =
+    "https://www.youtube.com/feeds/videos.xml?playlist_id=PLHf90V1bQVoo0UCgh_BcESZmsJdMsTz0X";
+
+  it("lê o feed da playlist: data e nome pelo título, fora o que não é episódio", () => {
+    const videos = verdade.parseFeed(fixture("verdade-2026.xml"));
+    expect(videos[0]).toEqual({
+      id: "3YEp6rp-hDo",
+      title: "49 | VERDADE SEJA DITA | 05/12/2026 |O Milênio e o Fim do Pecado 1",
+      number: 49,
+      date: "2026-12-05",
+      name: "O Milênio e o Fim do Pecado 1",
+    });
+    expect(videos.map((v) => v.date)).not.toContain(undefined);
+    expect(videos.some((v) => /Bastidores/.test(v.title))).toBe(false);
+  });
+
+  it("trimestre só com os sábados do trimestre, com miniatura do YouTube", async () => {
+    routes[FEED] = response(fixture("verdade-2026.xml"));
+    const q = await service().quarter({ source: "verdade" });
+    expect(q.entries.map((e) => e.date)).toEqual([
+      "2026-10-03",
+      "2026-11-21",
+      "2026-11-28",
+      "2026-12-05",
+    ]);
+    expect(q.entries.at(-1)).toMatchObject({
+      number: 49,
+      title: "O Milênio e o Fim do Pecado 1",
+      thumb: "https://i.ytimg.com/vi/3YEp6rp-hDo/mqdefault.jpg",
+    });
+  });
+
+  it("baixa pelo yt-dlp do Vídeos On-line e guarda na pasta da série", async () => {
+    routes[FEED] = response(fixture("verdade-2026.xml"));
+    const cached = path.join(dir, "cache-3YEp6rp-hDo.mp4");
+    fs.writeFileSync(cached, Buffer.alloc(500, 3));
+    const calls = [];
+    const youtube = {
+      download: async (id, onProgress) => {
+        calls.push(id);
+        onProgress({ percent: 50 });
+        return { ok: true, path: cached };
+      },
+      release: async (id) => calls.push(`release:${id}`),
+    };
+    const s = createService({
+      fetch: fakeFetch,
+      videosDir: () => path.join(dir, "Videos"),
+      tempDir: () => path.join(dir, "temp"),
+      now: () => new Date(2026, 11, 3, 10),
+      youtube,
+    });
+    const progress = [];
+    const got = await s.download({ source: "verdade" }, (p) => progress.push(p));
+    expect(got).toMatchObject({ ok: true, source: "verdade", title: "O Milênio e o Fim do Pecado 1" });
+    expect(got.path).toBe(path.join(dir, "Videos", "Verdade Seja Dita", "2026-12-05_default.mp4"));
+    expect(fs.statSync(got.path).size).toBe(500);
+    expect(calls).toEqual(["3YEp6rp-hDo", "release:3YEp6rp-hDo"]);
+    expect(progress[0]).toMatchObject({ source: "verdade", percent: 50 });
+  });
+
+  it("sem o yt-dlp (testes, navegador): erro próprio, sem exceção", async () => {
+    routes[FEED] = response(fixture("verdade-2026.xml"));
+    expect(await service().download({ source: "verdade" })).toMatchObject({
+      ok: false,
+      error: { kind: "unsupported" },
+    });
+  });
+});
