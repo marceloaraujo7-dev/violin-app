@@ -644,7 +644,13 @@ useBroadcastListener(BROADCAST_TYPE.MODULE_RIBBON_ACTION, (payload: unknown) => 
 });
 
 /* Troca de série ou de opção: recarrega e volta ao sábado da semana. */
-watch([view, options], () => {
+/*
+ * Compara o texto das opções, não o objeto: `options` é recalculado a cada
+ * mudança no UserData (qualquer chave) e viria sempre "novo", zerando a
+ * escolha do card e recarregando a lista sem parar.
+ */
+const optionsKey = computed(() => JSON.stringify(options.value));
+watch([view, optionsKey], () => {
   selectedKey.value = null;
   previewing.value = false;
   entries.value = [];
@@ -663,11 +669,10 @@ onMounted(() => {
     api()?.onProgress((p) => {
       const d = downloading.value;
       if (!d || p.source !== d.source || p.date !== d.date) return;
-      const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",");
-      if (p.total) progress.value = Math.round((p.received / p.total) * 100);
-      progressDetail.value = p.total
-        ? `${mb(p.received)} / ${mb(p.total)} MB`
-        : `${mb(p.received)} MB`;
+      // YouTube (Verdade Seja Dita) só informa a porcentagem; os sites, os bytes.
+      const info = progressOf(p);
+      if (info.progress) progress.value = info.progress;
+      progressDetail.value = info.detail;
     }) ?? null;
   void refresh();
   void loadWeeks();
@@ -917,6 +922,7 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
 }
 .sv-list--cards {
   display: grid;
+  grid-auto-rows: max-content;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--lj-space-4);
 }

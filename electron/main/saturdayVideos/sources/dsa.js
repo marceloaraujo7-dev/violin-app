@@ -157,18 +157,30 @@ function dsaSource({ id, folder, keep, candidates, listing, slug, options, varia
         try {
           html = await ctx.fetchText(url);
         } catch (error) {
-          if (error?.status === 404 || error?.status === 500) continue;
+          // Página do trimestre que ainda não existe: o site responde 404,
+          // 500 ou outro erro HTTP. Só falha de rede (sem status) é "sem conexão".
+          if (error?.status) continue;
           throw error;
         }
         const entries = parseQuarterTable(html, q);
         if (entries.length) return { url, entries };
       }
-      const list = await ctx.fetchText(listing(opts));
+      let list = "";
+      try {
+        list = await ctx.fetchText(listing(opts));
+      } catch (error) {
+        if (!error?.status) throw error;
+      }
       for (const url of findLinks(list, slug(q, opts))) {
         if (tried.includes(url)) continue;
-        const entries = parseQuarterTable(await ctx.fetchText(url), q);
-        if (entries.length) return { url, entries };
+        try {
+          const entries = parseQuarterTable(await ctx.fetchText(url), q);
+          if (entries.length) return { url, entries };
+        } catch (error) {
+          if (!error?.status) throw error;
+        }
       }
+      // Trimestre ainda não publicado (o Vida e Saúde costuma atrasar).
       return { url: null, entries: [] };
     },
 

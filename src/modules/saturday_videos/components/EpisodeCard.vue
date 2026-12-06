@@ -165,7 +165,10 @@ const tooltip = computed(() => (props.date ? `${props.date} · ${props.title}` :
   color: var(--lj-text-subtle);
 }
 
+/* `flex: none`: dentro da grade, a miniatura e o título não podem encolher —
+   senão o card fica só com um pedaço da imagem, sem a data. */
 .sv-card__thumb {
+  flex: none;
   position: relative;
   aspect-ratio: 16 / 9;
   background: #000;
@@ -217,6 +220,7 @@ const tooltip = computed(() => (props.date ? `${props.date} · ${props.title}` :
 }
 
 .sv-card__body {
+  flex: none;
   display: flex;
   gap: var(--lj-space-2);
   padding: var(--lj-space-2) var(--lj-space-3);
