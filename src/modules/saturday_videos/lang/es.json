@@ -87,5 +87,6 @@
   "error_bad_file": "El archivo descargado vino con problemas. Intenta de nuevo.",
   "error_generic": "No fue posible descargar el video.",
   "liturgy_downloading": "Descargando {series}… irá a la pantalla en cuanto termine.",
-  "web_only": "En el navegador el programa no guarda videos. Usa los sitios de las series para verlos y descargarlos."
+  "web_only": "En el navegador el programa no guarda videos. Usa los sitios de las series para verlos y descargarlos.",
+  "folder_hint": "Elige una carpeta de la computadora (o pendrive) con los videos de la iglesia."
 }

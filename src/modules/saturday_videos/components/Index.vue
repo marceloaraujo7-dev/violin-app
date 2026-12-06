@@ -257,7 +257,13 @@
               </div>
             </template>
             <div v-if="!items.length && !loading" class="sv-empty sv-muted">
-              {{ view === "folder" ? tm("folder_none") : tm("status_not_listed") }}
+              {{
+                view === "folder"
+                  ? folderDir
+                    ? tm("folder_none")
+                    : tm("folder_hint")
+                  : tm("status_not_listed")
+              }}
             </div>
           </div>
         </template>
@@ -527,7 +533,14 @@ async function loadFolder(): Promise<void> {
 }
 
 async function pickFolder(): Promise<void> {
-  const dir = await api()?.pickFolder();
+  let dir: string | null | undefined = null;
+  try {
+    dir = await api()?.pickFolder();
+  } catch (error) {
+    console.warn("[saturdayVideos] escolher pasta falhou:", error);
+    errorText.value = tm("folder_unreadable");
+    return;
+  }
   if (!dir) return;
   $userdata.set(KEYS.MODULES.SATURDAY_VIDEOS.FOLDER, dir);
   await nextTick();
@@ -661,12 +674,29 @@ watch(folderDir, () => {
   if (view.value === "folder") void loadFolder();
 });
 
+/*
+ * Download feito fora desta tela (liturgia, baixar sozinho): quando os avisos
+ * de progresso param, a coluna das séries e a lista se atualizam sozinhas.
+ */
+let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+function scheduleReload(src: SourceId): void {
+  if (reloadTimer) clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(async () => {
+    reloadTimer = null;
+    void loadWeeks();
+    if (src === source.value && !downloading.value) {
+      local.value = (await api()?.local({ source: src })) ?? local.value;
+    }
+  }, 3000);
+}
+
 let stopProgress: (() => void) | null = null;
 onMounted(() => {
   // A faixa de cima mostra as opções da série aberta: sem escolha salva, a primeira.
   if (!String($userdata.get(KEYS.MODULES.SATURDAY_VIDEOS.SOURCE, "") || "")) setView("informativo");
   stopProgress =
     api()?.onProgress((p) => {
+      scheduleReload(p.source);
       const d = downloading.value;
       if (!d || p.source !== d.source || p.date !== d.date) return;
       // YouTube (Verdade Seja Dita) só informa a porcentagem; os sites, os bytes.
@@ -678,7 +708,10 @@ onMounted(() => {
   void loadWeeks();
   if (folderDir.value) void loadFolder();
 });
-onUnmounted(() => stopProgress?.());
+onUnmounted(() => {
+  stopProgress?.();
+  if (reloadTimer) clearTimeout(reloadTimer);
+});
 
 /*
  * Item "Utilitário" da liturgia sem "Iniciar automaticamente": abre o módulo

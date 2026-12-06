@@ -487,9 +487,11 @@ function registerIpc(ipcMain) {
   ipcMain.handle("saturdayVideos:listFolder", (_e, dir) => listVideoFolder(dir));
   ipcMain.handle("saturdayVideos:pickFolder", async (event) => {
     const { dialog, BrowserWindow } = require("electron");
-    const win = BrowserWindow.fromWebContents(event.sender) ?? undefined;
-    const res = await dialog.showOpenDialog(win, { properties: ["openDirectory"] });
-    return res.canceled ? null : res.filePaths[0] ?? null;
+    const win = BrowserWindow.fromWebContents(event.sender);
+    console.log("[saturdayVideos] escolher pasta", win ? "(janela)" : "(sem janela)");
+    const opts = { properties: ["openDirectory"] };
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+    return res.canceled ? null : (res.filePaths[0] ?? null);
   });
   ipcMain.handle("saturdayVideos:download", (event, opts) =>
     defaultService().download(opts || {}, (progress) =>

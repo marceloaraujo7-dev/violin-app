@@ -176,7 +176,10 @@ const tooltip = computed(() => (props.date ? `${props.date} · ${props.title}` :
   align-items: center;
   justify-content: center;
 }
+/* Absoluto: um vídeo em pé (celular) não pode esticar o card além do 16:9. */
 .sv-card__video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
