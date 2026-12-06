@@ -207,13 +207,13 @@ export default {
   },
 
   /**
-   * Informativo Mundial das Missões baixado do blog do Daniel Gonçalves.
-   * null no browser/PWA — lá o módulo só mostra os links do site.
+   * Vídeos do Sábado (Informativo Mundial, Provai e Vede, Vida e Saúde).
+   * null no browser/PWA — lá o módulo só mostra os links das fontes.
    *
-   * @returns {{ week, quarter, local, download, cancel, openFolder, onProgress } | null}
+   * @returns {{ week, quarter, local, download, cancel, remove, openFolder, pickFolder, listFolder, onProgress } | null}
    */
-  get missionSpotlight() {
-    return api?.missionSpotlight ?? null;
+  get saturdayVideos() {
+    return api?.saturdayVideos ?? null;
   },
 
   /**

@@ -1,0 +1,86 @@
+{
+  "title": "Videos del Sábado",
+  "description": "Los videos del culto del sábado — Informativo Mundial, Provai e Vede, Momento Vida e Saúde — listos para proyectar.",
+  "series_title": "Series",
+  "series": {
+    "informativo": "Informativo Mundial",
+    "provai": "Provai e Vede",
+    "health": "Momento Vida e Saúde",
+    "folder": "De mi carpeta"
+  },
+  "credits": {
+    "informativo": {
+      "title": "Daniel Gonçalves · Daniel Locutor",
+      "text": "Narración del Informativo Mundial de las Misiones. Videos usados con su autorización."
+    },
+    "provai": {
+      "title": "Mayordomía Cristiana · División Sudamericana",
+      "text": "Testimonios de fidelidad para el momento de la ofrenda. Material oficial de la DSA."
+    },
+    "health": {
+      "title": "Momento Vida e Saúde · TV Novo Tempo",
+      "text": "Programa Vida e Saúde de Novo Tempo, distribuido por la DSA a las iglesias."
+    }
+  },
+  "link_site": "Sitio",
+  "link_youtube": "YouTube",
+  "link_members": "Hazte miembro",
+  "ribbon": {
+    "title_ctx": "Videos del Sábado",
+    "video": "Video",
+    "download": "Descarga",
+    "auto_download": "Descargar solo",
+    "open_folder": "Abrir carpeta",
+    "view": "Vista",
+    "view_cards": "Tarjetas",
+    "view_list": "Lista"
+  },
+  "language": "Idioma",
+  "quality": "Calidad",
+  "quality_hd": "Full HD (1080p)",
+  "quality_light": "Liviana (360p)",
+  "version": "Versión",
+  "version_normal": "Normal",
+  "version_libras": "LIBRAS",
+  "lang": {
+    "pt": "Portugués",
+    "es": "Español",
+    "en": "Inglés",
+    "fr": "Francés",
+    "zh": "Chino"
+  },
+  "this_saturday": "Este sábado ·",
+  "saturday_label": "Sábado",
+  "quarter_title": "{n}º trimestre {year}",
+  "released": "{n} de {total} disponibles",
+  "status_ready": "Descargado",
+  "status_members": "Anticipado para miembros",
+  "status_not_listed": "Todavía no está en el sitio",
+  "status_offline": "Sin conexión",
+  "loading_short": "Consultando…",
+  "rail_ready": "Sáb {date} · listo",
+  "rail_download": "Sáb {date} · descargar",
+  "rail_members": "Sáb {date} · solo miembros",
+  "rail_not_listed": "Sáb {date} · todavía no salió",
+  "download": "Descargar",
+  "downloading": "Descargando…",
+  "cancel": "Cancelar",
+  "project": "Proyectar",
+  "preview_muted": "Vista previa (sin sonido)",
+  "refresh": "Actualizar",
+  "remove_download": "Quitar descarga",
+  "confirm_remove": "¿Quitar este video de la computadora? Se puede descargar de nuevo después.",
+  "folder_pick": "Elegir carpeta",
+  "folder_empty": "Ninguna carpeta elegida",
+  "folder_count": "{n} videos",
+  "folder_none": "No hay videos en esta carpeta.",
+  "folder_unreadable": "No fue posible abrir la carpeta. Revisa si el pendrive o el disco está conectado.",
+  "folder_file_missing": "Este video ya no está en la carpeta.",
+  "file_missing": "El video ya no está en la carpeta. Descárgalo de nuevo para proyectar.",
+  "language_unavailable": "Este sábado no tiene video en ese idioma.",
+  "error_network": "No fue posible conectar con el sitio. Revisa internet e intenta de nuevo.",
+  "error_bad_file": "El archivo descargado vino con problemas. Intenta de nuevo.",
+  "error_generic": "No fue posible descargar el video.",
+  "liturgy_downloading": "Descargando {series}… irá a la pantalla en cuanto termine.",
+  "web_only": "En el navegador el programa no guarda videos. Usa los sitios de las series para verlos y descargarlos."
+}

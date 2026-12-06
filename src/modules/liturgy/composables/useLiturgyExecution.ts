@@ -39,7 +39,7 @@ import { mediaSourceDetails } from "@/helpers/MediaDiagnostics";
 import Telemetry from "@/helpers/Telemetry";
 import { chaveLiturgia } from "../i18n";
 import { ModuleEnum } from "@/enums/ModuleEnum";
-import { playWeekFromLiturgy } from "@/modules/mission_spotlight/missionSpotlight";
+import { playWeekFromLiturgy } from "@/modules/saturday_videos/saturdayVideos";
 import {
   resolveLiturgyFile,
   releaseLiturgyFileUrl,
@@ -215,7 +215,7 @@ export function useLiturgyExecution() {
      * Informativo Mundial iniciando sozinho: vai ao ar sem trocar de tela, para
      * o sonoplasta não sair da liturgia. No navegador, abre o módulo.
      */
-    if (spec.id === ModuleEnum.MISSION_SPOTLIGHT && autoStart) {
+    if (spec.id === ModuleEnum.SATURDAY_VIDEOS && autoStart) {
       void playWeekFromLiturgy(item.util_config || {}).then((handled) => {
         if (!handled) $modules.open(spec.id);
       });

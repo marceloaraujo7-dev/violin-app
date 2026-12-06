@@ -6,11 +6,11 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const require = createRequire(import.meta.url);
-const parse = require("../missionSpotlight/parse.js");
+const parse = require("../saturdayVideos/sources/informativoParse.js");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) =>
-  fs.readFileSync(path.join(here, "fixtures", "missionSpotlight", name), "utf8");
+  fs.readFileSync(path.join(here, "fixtures", "saturdayVideos", name), "utf8");
 
 /*
  * Páginas reais do blog do Daniel Gonçalves (4º trimestre de 2026), cortadas no

@@ -314,6 +314,8 @@ import {
   IconWifiOff,
   IconWindowMaximize,
   IconWorld,
+  IconCoin,
+  IconHeartbeat,
   IconX,
   IconYoga,
   IconThumbUp,
@@ -654,6 +656,8 @@ export const TABLER_ICONS: Record<string, FunctionalComponent<SVGAttributes>> = 
   "wifi-off": IconWifiOff,
   "window-maximize": IconWindowMaximize,
   world: IconWorld,
+  coin: IconCoin,
+  heartbeat: IconHeartbeat,
   x: IconX,
   yoga: IconYoga,
 };

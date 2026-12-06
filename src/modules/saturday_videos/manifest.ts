@@ -8,20 +8,22 @@ import { KEYS } from "@/constants/UserDataKeys";
 import { PROJECTION_TYPE, PROJECTION_URL } from "@/constants/Projection";
 import { getModulePath } from "@/helpers/ModulePath";
 
-const moduleId = ModuleEnum.MISSION_SPOTLIGHT;
+const moduleId = ModuleEnum.SATURDAY_VIDEOS;
 const modulePath = getModulePath(moduleId);
 const moduleCtxId = "ctx_" + moduleId;
+const SOURCE = KEYS.MODULES.SATURDAY_VIDEOS.SOURCE;
 
 /**
- * Informativo Mundial das Missões, com os vídeos do Daniel Gonçalves
- * (Daniel Locutor), baixados do site dele com autorização.
+ * Vídeos do Sábado: os vídeos que entram em momentos fixos do culto —
+ * Informativo Mundial (Daniel Gonçalves, com autorização dele), Provai e Vede e
+ * Momento Vida e Saúde (portal da DSA) — e os da própria pasta da igreja.
  */
 export const module: Module = {
   id: moduleId,
-  name: "Informativo Mundial",
+  name: "Vídeos do Sábado",
   title: `${modulePath}.title`,
   description: `${modulePath}.description`,
-  icon: ICONS.MODULES.MISSION_SPOTLIGHT,
+  icon: ICONS.MODULES.SATURDAY_VIDEOS,
   color: "#1e6fa8",
   showInMainMenu: true,
   category: ModuleCategoryEnum.WORSHIP,
@@ -30,6 +32,9 @@ export const module: Module = {
   dependencies: [],
   customization: {},
 };
+
+/** Botão que só aparece com uma série aberta (a faixa de cima muda com a série). */
+const forSource = (value: string) => ({ dependsOnOption: { path: SOURCE, value } });
 
 export const contextualPages: RibbonPage[] = [
   {
@@ -47,8 +52,9 @@ export const contextualPages: RibbonPage[] = [
             id: `${moduleId}_language`,
             type: "select",
             label: `${modulePath}.language`,
-            optionKey: KEYS.MODULES.MISSION_SPOTLIGHT.LANGUAGE,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.LANGUAGE,
             defaultValue: "pt",
+            ...forSource("informativo"),
             options: ["pt", "es", "en", "fr", "zh"].map((value) => ({
               value,
               label: `${modulePath}.lang.${value}`,
@@ -58,11 +64,35 @@ export const contextualPages: RibbonPage[] = [
             id: `${moduleId}_quality`,
             type: "select",
             label: `${modulePath}.quality`,
-            optionKey: KEYS.MODULES.MISSION_SPOTLIGHT.QUALITY,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.QUALITY,
             defaultValue: "hd",
+            ...forSource("informativo"),
             options: [
               { value: "hd", label: `${modulePath}.quality_hd` },
               { value: "light", label: `${modulePath}.quality_light` },
+            ],
+          },
+          {
+            id: `${moduleId}_provai_version`,
+            type: "select",
+            label: `${modulePath}.version`,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.PROVAI_VERSION,
+            defaultValue: "normal",
+            ...forSource("provai"),
+            options: [
+              { value: "normal", label: `${modulePath}.version_normal` },
+              { value: "libras", label: `${modulePath}.version_libras` },
+            ],
+          },
+          {
+            id: `${moduleId}_view`,
+            type: "select",
+            label: `${modulePath}.ribbon.view`,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.VIEW,
+            defaultValue: "cards",
+            options: [
+              { value: "cards", label: `${modulePath}.ribbon.view_cards` },
+              { value: "list", label: `${modulePath}.ribbon.view_list` },
             ],
           },
         ],
@@ -72,11 +102,28 @@ export const contextualPages: RibbonPage[] = [
         title: `${modulePath}.ribbon.download`,
         buttons: [
           {
-            id: `${moduleId}_auto_download`,
+            id: `${moduleId}_auto_informativo`,
             type: "switch",
             label: `${modulePath}.ribbon.auto_download`,
-            optionKey: KEYS.MODULES.MISSION_SPOTLIGHT.AUTO_DOWNLOAD,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_INFORMATIVO,
             defaultValue: false,
+            ...forSource("informativo"),
+          },
+          {
+            id: `${moduleId}_auto_provai`,
+            type: "switch",
+            label: `${modulePath}.ribbon.auto_download`,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_PROVAI,
+            defaultValue: false,
+            ...forSource("provai"),
+          },
+          {
+            id: `${moduleId}_auto_health`,
+            type: "switch",
+            label: `${modulePath}.ribbon.auto_download`,
+            optionKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_HEALTH,
+            defaultValue: false,
+            ...forSource("health"),
           },
           {
             id: `${moduleId}_refresh`,

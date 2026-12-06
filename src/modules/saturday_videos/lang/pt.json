@@ -1,0 +1,86 @@
+{
+  "title": "Vídeos do Sábado",
+  "description": "Os vídeos do culto de sábado — Informativo Mundial, Provai e Vede, Momento Vida e Saúde — prontos para projetar.",
+  "series_title": "Séries",
+  "series": {
+    "informativo": "Informativo Mundial",
+    "provai": "Provai e Vede",
+    "health": "Momento Vida e Saúde",
+    "folder": "Da minha pasta"
+  },
+  "credits": {
+    "informativo": {
+      "title": "Daniel Gonçalves · Daniel Locutor",
+      "text": "Narração do Informativo Mundial das Missões. Vídeos usados com autorização dele."
+    },
+    "provai": {
+      "title": "Mordomia Cristã · Divisão Sul-Americana",
+      "text": "Testemunhos de fidelidade para o momento do ofertório. Material oficial da DSA."
+    },
+    "health": {
+      "title": "Momento Vida e Saúde · TV Novo Tempo",
+      "text": "Programa Vida e Saúde da Novo Tempo, distribuído pela DSA para as igrejas."
+    }
+  },
+  "link_site": "Site",
+  "link_youtube": "YouTube",
+  "link_members": "Seja membro",
+  "ribbon": {
+    "title_ctx": "Vídeos do Sábado",
+    "video": "Vídeo",
+    "download": "Download",
+    "auto_download": "Baixar sozinho",
+    "open_folder": "Abrir pasta",
+    "view": "Exibição",
+    "view_cards": "Cards",
+    "view_list": "Lista"
+  },
+  "language": "Idioma",
+  "quality": "Qualidade",
+  "quality_hd": "Full HD (1080p)",
+  "quality_light": "Leve (360p)",
+  "version": "Versão",
+  "version_normal": "Normal",
+  "version_libras": "LIBRAS",
+  "lang": {
+    "pt": "Português",
+    "es": "Espanhol",
+    "en": "Inglês",
+    "fr": "Francês",
+    "zh": "Chinês"
+  },
+  "this_saturday": "Este sábado ·",
+  "saturday_label": "Sábado",
+  "quarter_title": "{n}º trimestre {year}",
+  "released": "{n} de {total} liberados",
+  "status_ready": "Baixado",
+  "status_members": "Antecipado para membros",
+  "status_not_listed": "Ainda não está no site",
+  "status_offline": "Sem conexão",
+  "loading_short": "Consultando…",
+  "rail_ready": "Sáb {date} · pronto",
+  "rail_download": "Sáb {date} · baixar",
+  "rail_members": "Sáb {date} · só membros",
+  "rail_not_listed": "Sáb {date} · ainda não saiu",
+  "download": "Baixar",
+  "downloading": "Baixando…",
+  "cancel": "Cancelar",
+  "project": "Projetar",
+  "preview_muted": "Prévia (mudo)",
+  "refresh": "Atualizar",
+  "remove_download": "Remover download",
+  "confirm_remove": "Remover este vídeo do computador? Dá para baixar de novo depois.",
+  "folder_pick": "Escolher pasta",
+  "folder_empty": "Nenhuma pasta escolhida",
+  "folder_count": "{n} vídeos",
+  "folder_none": "Nenhum vídeo nesta pasta.",
+  "folder_unreadable": "Não foi possível abrir a pasta. Confira se o pendrive ou o disco está conectado.",
+  "folder_file_missing": "Este vídeo não está mais na pasta.",
+  "file_missing": "O vídeo não está mais na pasta. Baixe de novo para projetar.",
+  "language_unavailable": "Este sábado não tem vídeo nesse idioma.",
+  "error_network": "Não foi possível falar com o site. Confira a internet e tente de novo.",
+  "error_bad_file": "O arquivo baixado veio com problema. Tente de novo.",
+  "error_generic": "Não foi possível baixar o vídeo.",
+  "liturgy_downloading": "Baixando {series}… ele vai para a tela assim que terminar.",
+  "web_only": "No navegador o programa não guarda vídeos. Use os sites das séries para assistir e baixar."
+}

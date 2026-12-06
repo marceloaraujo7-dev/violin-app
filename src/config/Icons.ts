@@ -1,4 +1,14 @@
 export const ICONS = {
+  /** Vídeos do Sábado: uma marca por série, e as duas visões da lista. */
+  SATURDAY_VIDEOS: {
+    INFORMATIVO: "world",
+    PROVAI: "coin",
+    HEALTH: "heartbeat",
+    VERDADE: "bible",
+    FOLDER: "folder",
+    VIEW_CARDS: "layout-grid",
+    VIEW_LIST: "list",
+  },
   /**
    * Ícones do Material Design Icons (https://materialdesignicons.com/))
    */
@@ -235,7 +245,7 @@ export const ICONS = {
     MEDIA: "file-music-filled",
     MEDIA_LIBRARY: "movie",
     MESSAGE_BOARD: "message-2",
-    MISSION_SPOTLIGHT: "world",
+    SATURDAY_VIDEOS: "calendar-week",
     MUSIC_SEARCH: "search",
     MUSICS: "ja",
     ONLINE_VIDEOS: "brand-youtube",

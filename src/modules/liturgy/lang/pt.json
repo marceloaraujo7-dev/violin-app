@@ -131,7 +131,15 @@
   "notes": {
     "title": "Anotações",
     "placeholder": "Anotações para este dia...",
-    "days": ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"],
+    "days": [
+      "Dom",
+      "Seg",
+      "Ter",
+      "Qua",
+      "Qui",
+      "Sex",
+      "Sab"
+    ],
     "font": "Fonte",
     "size": "Tamanho",
     "bold": "Negrito",
@@ -453,6 +461,13 @@
     "spotlight_lang_zh": "Chinês",
     "spotlight_quality": "Qualidade",
     "spotlight_quality_hd": "Full HD (1080p)",
-    "spotlight_quality_light": "Leve (360p)"
+    "spotlight_quality_light": "Leve (360p)",
+    "saturday_series": "Série",
+    "saturday_series_informativo": "Informativo Mundial",
+    "saturday_series_provai": "Provai e Vede",
+    "saturday_series_health": "Momento Vida e Saúde",
+    "saturday_version": "Versão",
+    "saturday_version_normal": "Normal",
+    "saturday_version_libras": "LIBRAS"
   }
 }

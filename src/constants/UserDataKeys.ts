@@ -21,7 +21,7 @@ const MODULES_LIBRAS = `${MODULES}.${ModuleEnum.LIBRAS}`;
 const MODULES_LITURGY = `${MODULES}.${ModuleEnum.LITURGY}`;
 const MODULES_MEDIA = `${MODULES}.${ModuleEnum.MEDIA}`;
 const MODULES_MEDIA_CONFIG = `${MODULES}.${ModuleEnum.MEDIA}.config`;
-const MODULES_MISSION_SPOTLIGHT = `${MODULES}.${ModuleEnum.MISSION_SPOTLIGHT}`;
+const MODULES_SATURDAY_VIDEOS = `${MODULES}.${ModuleEnum.SATURDAY_VIDEOS}`;
 const MODULES_STOPWATCH = `${MODULES}.${ModuleEnum.STOPWATCH}`;
 const MODULES_TIMER = `${MODULES}.${ModuleEnum.TIMER}`;
 const MODULES_TIMER_WORSHIP = `${MODULES}.${ModuleEnum.TIMER_WORSHIP}`;
@@ -45,10 +45,20 @@ export function moduleShowInMainMenu(id: string): string {
 export const KEYS = {
   MODULES: {
     /** Informativo Mundial das Missões: idioma, qualidade e download automático do sábado. */
-    MISSION_SPOTLIGHT: {
-      LANGUAGE: `${MODULES_MISSION_SPOTLIGHT}.language`,
-      QUALITY: `${MODULES_MISSION_SPOTLIGHT}.quality`,
-      AUTO_DOWNLOAD: `${MODULES_MISSION_SPOTLIGHT}.auto_download`,
+    SATURDAY_VIDEOS: {
+      /** Série aberta no módulo: "informativo" | "provai" | "health" | "folder". */
+      SOURCE: `${MODULES_SATURDAY_VIDEOS}.source`,
+      /** Lista do trimestre em "cards" (miniaturas) ou "list" (blocos). */
+      VIEW: `${MODULES_SATURDAY_VIDEOS}.view`,
+      LANGUAGE: `${MODULES_SATURDAY_VIDEOS}.language`,
+      QUALITY: `${MODULES_SATURDAY_VIDEOS}.quality`,
+      /** Provai e Vede: "normal" | "libras". */
+      PROVAI_VERSION: `${MODULES_SATURDAY_VIDEOS}.provai_version`,
+      AUTO_DOWNLOAD_INFORMATIVO: `${MODULES_SATURDAY_VIDEOS}.auto_download`,
+      AUTO_DOWNLOAD_PROVAI: `${MODULES_SATURDAY_VIDEOS}.auto_download_provai`,
+      AUTO_DOWNLOAD_HEALTH: `${MODULES_SATURDAY_VIDEOS}.auto_download_health`,
+      /** "Da minha pasta": caminho escolhido. */
+      FOLDER: `${MODULES_SATURDAY_VIDEOS}.folder`,
     },
     ANNOUNCEMENTS: {
       TRANSITION_TYPE: `${MODULES}.${ModuleEnum.ANNOUNCEMENTS}.transition_type`,

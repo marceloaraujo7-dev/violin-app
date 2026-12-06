@@ -2799,9 +2799,9 @@ $storage.hydrate().then(async () => {
     // operador ligou o download automático. Fora do caminho do boot.
     if (Platform.isDesktop) {
       setTimeout(() => {
-        import("@/modules/mission_spotlight/missionSpotlight")
+        import("@/modules/saturday_videos/saturdayVideos")
           .then((m) => m.startAutoDownload())
-          .catch((e) => console.warn("[missionSpotlight] boot:", e));
+          .catch((e) => console.warn("[saturdayVideos] boot:", e));
       }, 20_000);
     }
 

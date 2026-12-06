@@ -284,28 +284,30 @@ contextBridge.exposeInMainWorld("louvorjaApi", {
   },
 
   // -------------------------------------------------------------------------
-  // Informativo Mundial das Missões (vídeo do sábado, do blog do Daniel Gonçalves)
+  // Vídeos do Sábado (Informativo Mundial, Provai e Vede, Vida e Saúde…)
+  // Toda chamada leva `{ source, date?, options? }`; `source` é a série.
   // -------------------------------------------------------------------------
-  missionSpotlight: {
-    /** Sábado (padrão: o desta semana): título, idiomas, se é só para membros e o que já baixou. */
-    week: (opts) => ipcRenderer.invoke("missionSpotlight:week", opts),
+  saturdayVideos: {
+    /** Sábado (padrão: o desta semana): título, se já saiu, detalhes e o que já baixou. */
+    week: (opts) => ipcRenderer.invoke("saturdayVideos:week", opts),
     /** Sábados do trimestre, com o que já está no disco. */
-    quarter: (opts) => ipcRenderer.invoke("missionSpotlight:quarter", opts),
-    /** Vídeos em disco: [{ date, title, lang, height, path, ... }] */
-    local: () => ipcRenderer.invoke("missionSpotlight:local"),
-    /**
-     * Baixa (ou devolve do disco) o vídeo. `opts`: `{ date, lang, quality: "hd" | "light" }`.
-     * Resolve `{ ok, path, ... }` ou `{ ok: false, error: { kind } }`.
-     */
-    download: (opts) => ipcRenderer.invoke("missionSpotlight:download", opts),
-    cancel: (opts) => ipcRenderer.invoke("missionSpotlight:cancel", opts),
-    /** Abre a pasta dos vídeos baixados no explorador do sistema. */
-    openFolder: () => ipcRenderer.invoke("missionSpotlight:openFolder"),
-    /** Progresso `{ date, lang, quality, received, total }` — retorna cleanup. */
+    quarter: (opts) => ipcRenderer.invoke("saturdayVideos:quarter", opts),
+    /** Vídeos em disco da série. */
+    local: (opts) => ipcRenderer.invoke("saturdayVideos:local", opts),
+    /** Baixa (ou devolve do disco). Resolve `{ ok, path, ... }` ou `{ ok: false, error: { kind } }`. */
+    download: (opts) => ipcRenderer.invoke("saturdayVideos:download", opts),
+    cancel: (opts) => ipcRenderer.invoke("saturdayVideos:cancel", opts),
+    /** Apaga o vídeo baixado de um sábado. */
+    remove: (opts) => ipcRenderer.invoke("saturdayVideos:remove", opts),
+    openFolder: (opts) => ipcRenderer.invoke("saturdayVideos:openFolder", opts),
+    /** "Da minha pasta": escolhe a pasta (null se cancelar) e lista os vídeos dela. */
+    pickFolder: () => ipcRenderer.invoke("saturdayVideos:pickFolder"),
+    listFolder: (dir) => ipcRenderer.invoke("saturdayVideos:listFolder", dir),
+    /** Progresso `{ source, date, variant, received, total }` — retorna cleanup. */
     onProgress: (cb) => {
       const handler = (_e, data) => cb(data);
-      ipcRenderer.on("missionSpotlight:progress", handler);
-      return () => ipcRenderer.off("missionSpotlight:progress", handler);
+      ipcRenderer.on("saturdayVideos:progress", handler);
+      return () => ipcRenderer.off("saturdayVideos:progress", handler);
     },
   },
 

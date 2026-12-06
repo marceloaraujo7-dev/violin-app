@@ -8,11 +8,12 @@ import { fileURLToPath } from "url";
 import JSZip from "jszip";
 
 const require = createRequire(import.meta.url);
-const { createService, FOLDER } = require("../missionSpotlight/index.js");
+const { createService } = require("../saturdayVideos/index.js");
+const FOLDER = "Informativo Mundial";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) =>
-  fs.readFileSync(path.join(here, "fixtures", "missionSpotlight", name), "utf8");
+  fs.readFileSync(path.join(here, "fixtures", "saturdayVideos", name), "utf8");
 
 const SITE = "https://www.daniellocutor.com.br";
 const QUARTER = `${SITE}/informativo-mundial/4o-trimestre-2026/`;
@@ -93,7 +94,8 @@ describe("Informativo Mundial — semana", () => {
 
   it("sábado antecipado avisa que é só para membros, sem abrir a página", async () => {
     const week = await service(new Date(2026, 11, 8, 10)).week();
-    expect(week).toMatchObject({ ok: true, date: "2026-12-12", membersOnly: true, videos: [] });
+    expect(week).toMatchObject({ ok: true, date: "2026-12-12", membersOnly: true });
+    expect(week.videos).toBeUndefined();
     expect(calls).not.toContain(`${SITE}/2026/04/seja-membro/`);
   });
 
@@ -125,25 +127,25 @@ describe("Informativo Mundial — semana", () => {
 describe("Informativo Mundial — download", () => {
   it("baixa pelo link do contador, tira o vídeo do zip e guarda com o sábado no nome", async () => {
     const progress = [];
-    const got = await service().download({ lang: "pt", quality: "hd" }, (p) => progress.push(p));
+    const got = await service().download({ options: { lang: "pt", quality: "hd" } }, (p) => progress.push(p));
     expect(got).toMatchObject({ ok: true, cached: false, date: "2026-12-05", lang: "pt", height: 1080 });
     expect(calls).toContain(PT_HD);
-    expect(got.path).toBe(path.join(dir, "Videos", FOLDER, "2026-12-05_pt_1080.mp4"));
+    expect(got.path).toBe(path.join(dir, "Videos", FOLDER, "2026-12-05_pt_hd.mp4"));
     expect(fs.statSync(got.path).size).toBe(4000);
     expect(progress.at(-1)).toMatchObject({ date: "2026-12-05", received: expect.any(Number) });
     // Nada de lixo do Mac nem pasta temporária sobrando.
     expect(fs.readdirSync(path.join(dir, "Videos", FOLDER)).sort()).toEqual([
-      "2026-12-05_pt_1080.json",
-      "2026-12-05_pt_1080.mp4",
+      "2026-12-05_pt_hd.json",
+      "2026-12-05_pt_hd.mp4",
     ]);
     expect(fs.readdirSync(path.join(dir, "temp"))).toEqual([]);
   });
 
   it("segunda vez usa o que já está no disco", async () => {
     const s = service();
-    await s.download({ lang: "pt", quality: "light" });
+    await s.download({ options: { lang: "pt", quality: "light" } });
     calls = [];
-    const again = await s.download({ lang: "pt", quality: "light" });
+    const again = await s.download({ options: { lang: "pt", quality: "light" } });
     expect(again).toMatchObject({ ok: true, cached: true, height: 360 });
     expect(calls).not.toContain(PT_LIGHT);
   });
@@ -151,26 +153,26 @@ describe("Informativo Mundial — download", () => {
   it("dois pedidos ao mesmo tempo dividem um download só", async () => {
     const s = service();
     const [a, b] = await Promise.all([
-      s.download({ lang: "pt", quality: "hd" }),
-      s.download({ lang: "pt", quality: "hd" }),
+      s.download({ options: { lang: "pt", quality: "hd" } }),
+      s.download({ options: { lang: "pt", quality: "hd" } }),
     ]);
     expect(a.path).toBe(b.path);
     expect(calls.filter((u) => u === PT_HD)).toHaveLength(1);
   });
 
   it("antecipado e idioma sem vídeo têm erro próprio", async () => {
-    expect(await service(new Date(2026, 11, 8)).download({ lang: "pt" })).toMatchObject({
+    expect(await service(new Date(2026, 11, 8)).download({ options: { lang: "pt" } })).toMatchObject({
       ok: false,
       error: { kind: "members_only" },
     });
     // O fixture não tem link do vídeo em espanhol cadastrado como rota: o
     // pedido de idioma inexistente nem chega a baixar.
-    expect(await service().download({ lang: "xx" })).toMatchObject({ ok: true, lang: "pt" });
+    expect(await service().download({ options: { lang: "xx" } })).toMatchObject({ ok: true, lang: "pt" });
   });
 
   it("zip quebrado não deixa arquivo pela metade", async () => {
     routes[PT_HD] = () => response(Buffer.from("isto não é zip"), { url: "https://x/a.zip" });
-    const got = await service().download({ lang: "pt", quality: "hd" });
+    const got = await service().download({ options: { lang: "pt", quality: "hd" } });
     expect(got).toMatchObject({ ok: false, error: { kind: "bad_file" } });
     expect(fs.existsSync(path.join(dir, "Videos", FOLDER))).toBe(false);
   });
@@ -187,11 +189,81 @@ describe("Informativo Mundial — download", () => {
       );
     }
     const s = service();
-    await s.download({ lang: "pt", quality: "hd" });
-    const dates = s.local().map((f) => f.date);
+    await s.download({ options: { lang: "pt", quality: "hd" } });
+    const dates = s.local({}).map((f) => f.date);
     expect(dates).toHaveLength(6);
     expect(dates[0]).toBe("2026-12-05");
     expect(dates).not.toContain("2026-10-01");
     expect(dates).not.toContain("2026-10-02");
+  });
+});
+
+describe("Vídeos do Sábado — séries do portal da DSA", () => {
+  const PV_PAGE =
+    "https://downloads.adventistas.org/pt/mordomia-crista/video/provai-e-vede-2026-4o-trimestre/";
+  const PV_MP4 =
+    "https://f000.backblazeb2.com/file/deptos/mordomia/provai-e-vede/2026/episodios/12-05-26_finalmente-em-casa.mp4";
+
+  it("Provai e Vede: acha o sábado e baixa o MP4 direto, sem zip", async () => {
+    routes[PV_PAGE] = response(fixture("provai-4-2026.html"));
+    routes[PV_MP4] = () => response(Buffer.alloc(3000, 7), { url: PV_MP4 });
+    const s = service();
+    const week = await s.week({ source: "provai" });
+    expect(week).toMatchObject({ ok: true, listed: true, title: "Finalmente em Casa", size: "143MB" });
+
+    const got = await s.download({ source: "provai", options: { version: "normal" } });
+    expect(got).toMatchObject({ ok: true, source: "provai", variant: "normal" });
+    expect(got.path).toBe(path.join(dir, "Videos", "Provai e Vede", "2026-12-05_normal.mp4"));
+    expect(fs.statSync(got.path).size).toBe(3000);
+    // Cada série na sua pasta: o Informativo não vê o Provai e Vede.
+    expect(s.local({ source: "informativo" })).toEqual([]);
+  });
+
+  it("LIBRAS: página própria; sem ela, procura na listagem", async () => {
+    const listing = "https://downloads.adventistas.org/pt/tipo-de-arquivo/video/";
+    const moved = "https://downloads.adventistas.org/pt/outro/provai-e-vede-2026-4o-trimestre-libras/";
+    routes[listing] = response(`<a href="${moved}">Provai e Vede 2026 - 4º Trimestre | LIBRAS</a>`);
+    routes[moved] = response(fixture("provai-4-2026.html"));
+    const week = await service().week({ source: "provai", options: { version: "libras" } });
+    expect(week).toMatchObject({ ok: true, listed: true, quarterUrl: moved });
+  });
+
+  it("sábado ainda não publicado (Vida e Saúde atrasado): listed=false, sem erro", async () => {
+    routes["https://downloads.adventistas.org/pt/saude/video/momento-vida-e-saude-4trim-2026/"] =
+      response("erro", { status: 500 });
+    routes["https://downloads.adventistas.org/pt/departamento/saude/"] = response("<html></html>");
+    const week = await service().week({ source: "health" });
+    expect(week).toMatchObject({ ok: true, listed: false, date: "2026-12-05" });
+  });
+
+  it("remover download apaga o vídeo e a ficha", async () => {
+    routes[PV_PAGE] = response(fixture("provai-4-2026.html"));
+    routes[PV_MP4] = () => response(Buffer.alloc(10, 1), { url: PV_MP4 });
+    const s = service();
+    await s.download({ source: "provai" });
+    expect(s.remove({ source: "provai", date: "2026-12-05" })).toEqual({ ok: true, removed: 1 });
+    expect(s.local({ source: "provai" })).toEqual([]);
+  });
+});
+
+describe("Vídeos do Sábado — da minha pasta", () => {
+  const { listVideoFolder } = require("../saturdayVideos/index.js");
+
+  it("lista só os vídeos, em ordem de nome com números naturais", () => {
+    for (const name of ["10 - Final.mp4", "2 - Meio.mov", "1 - Início.mp4", "capa.jpg", ".oculto.mp4"]) {
+      fs.writeFileSync(path.join(dir, name), "x");
+    }
+    fs.mkdirSync(path.join(dir, "sub"));
+    const got = listVideoFolder(dir);
+    expect(got.ok).toBe(true);
+    expect(got.files.map((f) => f.name)).toEqual(["1 - Início.mp4", "2 - Meio.mov", "10 - Final.mp4"]);
+    expect(got.files[0].title).toBe("1 - Início");
+  });
+
+  it("pasta sumida (pendrive tirado) devolve erro, não exceção", () => {
+    expect(listVideoFolder(path.join(dir, "nao-existe"))).toMatchObject({
+      ok: false,
+      error: { kind: "folder_unreadable" },
+    });
   });
 });

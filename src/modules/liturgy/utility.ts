@@ -382,18 +382,31 @@ export const UTILITY_MODULES: UtilityModuleSpec[] = [
     ],
   },
   {
-    /* Informativo Mundial: abre no idioma do item e, se marcado, já projeta o
-     * vídeo do sábado da semana — o item vale para todo sábado. */
-    id: ModuleEnum.MISSION_SPOTLIGHT,
-    icon: ICONS.MODULES.MISSION_SPOTLIGHT,
+    /* Vídeos do Sábado: escolhe a série e, se marcado, já projeta o vídeo do
+     * sábado da semana — o item vale para todo sábado. */
+    id: ModuleEnum.SATURDAY_VIDEOS,
+    icon: ICONS.MODULES.SATURDAY_VIDEOS,
     canAutoStart: true,
     fields: [
+      {
+        key: "source",
+        type: "select",
+        label: "saturday_series",
+        group: "display",
+        default: "informativo",
+        options: [
+          { value: "informativo", label: "saturday_series_informativo" },
+          { value: "provai", label: "saturday_series_provai" },
+          { value: "health", label: "saturday_series_health" },
+        ],
+      },
       {
         key: "language",
         type: "select",
         label: "spotlight_language",
         group: "display",
         default: "pt",
+        showIf: (config) => (config.source ?? "informativo") === "informativo",
         options: [
           { value: "pt", label: "spotlight_lang_pt" },
           { value: "es", label: "spotlight_lang_es" },
@@ -408,9 +421,22 @@ export const UTILITY_MODULES: UtilityModuleSpec[] = [
         label: "spotlight_quality",
         group: "display",
         default: "hd",
+        showIf: (config) => (config.source ?? "informativo") === "informativo",
         options: [
           { value: "hd", label: "spotlight_quality_hd" },
           { value: "light", label: "spotlight_quality_light" },
+        ],
+      },
+      {
+        key: "version",
+        type: "select",
+        label: "saturday_version",
+        group: "display",
+        default: "normal",
+        showIf: (config) => config.source === "provai",
+        options: [
+          { value: "normal", label: "saturday_version_normal" },
+          { value: "libras", label: "saturday_version_libras" },
         ],
       },
     ],
@@ -529,8 +555,15 @@ export function utilitySummary(
     parts.push(`${t("utility.summary_counter_start")} ${config.start}`);
   }
   if (moduleId === ModuleEnum.CLOCK && config.hour_cycle === "12h") parts.push("12 h");
-  if (moduleId === ModuleEnum.MISSION_SPOTLIGHT && config.language) {
-    parts.push(t(`utility.spotlight_lang_${config.language}`));
+  if (moduleId === ModuleEnum.SATURDAY_VIDEOS) {
+    const source = String(config.source ?? "informativo");
+    parts.push(t(`utility.saturday_series_${source}`));
+    if (source === "informativo" && config.language) {
+      parts.push(t(`utility.spotlight_lang_${config.language}`));
+    }
+    if (source === "provai" && config.version === "libras") {
+      parts.push(t("utility.saturday_version_libras"));
+    }
   }
   if (visible.has("extras") && Array.isArray(config.extras) && config.extras.length) {
     parts.push(`${config.extras.length} ${t("utility.summary_extras")}`);

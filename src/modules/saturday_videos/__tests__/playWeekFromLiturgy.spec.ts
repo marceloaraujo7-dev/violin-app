@@ -9,7 +9,7 @@ const hoisted = vi.hoisted(() => ({
 
 vi.mock("@/helpers/Platform", () => ({
   default: {
-    get missionSpotlight() {
+    get saturdayVideos() {
       return hoisted.api;
     },
   },
@@ -33,7 +33,7 @@ vi.mock("@/composables/useBackgroundTasks", () => ({
   }),
 }));
 
-import { playWeekFromLiturgy, project } from "../missionSpotlight";
+import { playWeekFromLiturgy, project } from "../saturdayVideos";
 
 const video = {
   date: "2026-12-05",
@@ -41,9 +41,10 @@ const video = {
   lang: "pt",
   height: 1080,
   quality: "hd",
-  file: "2026-12-05_pt_1080.mp4",
+  variant: "pt_hd",
+  file: "2026-12-05_pt_hd.mp4",
   size: 1,
-  path: "/v/2026-12-05_pt_1080.mp4",
+  path: "/v/2026-12-05_pt_hd.mp4",
 };
 
 function week(extra: Record<string, unknown> = {}) {
@@ -73,8 +74,8 @@ describe("Informativo Mundial pela liturgia", () => {
     expect(await playWeekFromLiturgy({ language: "pt", quality: "hd" })).toBe(true);
     expect(hoisted.api!.download).not.toHaveBeenCalled();
     expect(hoisted.projectFile).toHaveBeenCalledWith(
-      expect.objectContaining({ url: "louvorja://local/v/2026-12-05_pt_1080.mp4", type: "video" }),
-      "louvorja://local/v/2026-12-05_pt_1080.mp4",
+      expect.objectContaining({ url: "louvorja://local/v/2026-12-05_pt_hd.mp4", type: "video" }),
+      "louvorja://local/v/2026-12-05_pt_hd.mp4",
       { stopExistingAudio: true }
     );
   });
@@ -83,9 +84,9 @@ describe("Informativo Mundial pela liturgia", () => {
     await playWeekFromLiturgy({ language: "pt", quality: "hd" });
     expect(hoisted.snackbar.info).toHaveBeenCalled();
     expect(hoisted.api!.download).toHaveBeenCalledWith({
+      source: "informativo",
       date: "2026-12-05",
-      lang: "pt",
-      quality: "hd",
+      options: { lang: "pt", quality: "hd" },
     });
     expect(hoisted.projectFile).toHaveBeenCalledTimes(1);
   });
@@ -104,8 +105,30 @@ describe("Informativo Mundial pela liturgia", () => {
 
   it("arquivo apagado da pasta: aviso do Informativo, e nada vai ao ar", async () => {
     hoisted.api!.local.mockResolvedValue([]);
-    expect(await project(video as never)).toBe(false);
-    expect(hoisted.snackbar.warning).toHaveBeenCalledWith("modules.mission_spotlight.file_missing");
+    expect(await project(video as never, "informativo")).toBe(false);
+    expect(hoisted.snackbar.warning).toHaveBeenCalledWith("modules.saturday_videos.file_missing");
     expect(hoisted.projectFile).not.toHaveBeenCalled();
+  });
+
+  it("Provai e Vede em LIBRAS pela liturgia: pede a versão certa", async () => {
+    hoisted.api!.week.mockResolvedValue(week());
+    hoisted.api!.download.mockResolvedValue({
+      ok: true,
+      cached: false,
+      ...video,
+      source: "provai",
+      variant: "libras",
+      path: "/v/pv.mp4",
+    });
+    hoisted.api!.local.mockResolvedValue([{ ...video, path: "/v/pv.mp4" }]);
+    await playWeekFromLiturgy({ source: "provai", version: "libras" });
+    expect(hoisted.api!.week).toHaveBeenCalledWith({
+      source: "provai",
+      options: { version: "libras" },
+    });
+    expect(hoisted.api!.download).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "provai", options: { version: "libras" } })
+    );
+    expect(hoisted.projectFile).toHaveBeenCalledTimes(1);
   });
 });

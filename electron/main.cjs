@@ -1854,9 +1854,9 @@ ipcMain.on("presentation:media-active", (event, active) => {
 onlineVideo.registerIpc(ipcMain);
 
 // ---------------------------------------------------------------------------
-// Informativo Mundial das Missões, baixado do blog do Daniel Gonçalves (missionSpotlight:*)
+// Vídeos do Sábado: Informativo Mundial, Provai e Vede, Vida e Saúde (saturdayVideos:*)
 // ---------------------------------------------------------------------------
-require("./main/missionSpotlight/index.js").registerIpc(ipcMain);
+require("./main/saturdayVideos/index.js").registerIpc(ipcMain);
 
 // ---------------------------------------------------------------------------
 // Quadros de áudio que o Chromium recusa, trocados por silêncio (audioRepair:*)
