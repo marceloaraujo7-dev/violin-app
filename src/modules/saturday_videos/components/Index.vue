@@ -49,6 +49,15 @@
             referrerpolicy="no-referrer"
             @error="photoFailed = true"
           />
+          <img
+            v-else-if="credits.logo && !photoFailed"
+            :key="credits.logo"
+            class="sv-credits__logo"
+            :src="credits.logo"
+            :alt="tm(`series.${credits.key}`)"
+            referrerpolicy="no-referrer"
+            @error="photoFailed = true"
+          />
           <span v-else class="sv-credits__photo sv-credits__photo--icon">
             <LjIcon :icon="credits.icon" :size="22" />
           </span>
@@ -416,6 +425,10 @@ function setView(id: ViewId): void {
 
 const sourceInfo = computed(() => SOURCES.find((s) => s.id === source.value) ?? null);
 const credits = computed(() => sourceInfo.value?.credits ?? null);
+// Cada série tem a própria imagem: uma que falhou não esconde a da próxima.
+watch(credits, () => {
+  photoFailed.value = false;
+});
 const currentIcon = computed(() => sourceInfo.value?.icon ?? ICONS.SATURDAY_VIDEOS.FOLDER);
 
 /* Estado por série: o sábado da semana (para a coluna) e o trimestre aberto. */
@@ -926,6 +939,16 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
   object-fit: cover;
   flex: none;
   border: 2px solid var(--lj-ui-accent);
+}
+/* Capa da série: recorte largo, de cima — o rodapé de algumas traz o
+   trimestre ("3º TRIMESTRE 2026"), que não interessa aqui. */
+.sv-credits__logo {
+  width: 88px;
+  height: 40px;
+  border-radius: var(--lj-radius-md);
+  object-fit: cover;
+  object-position: top;
+  flex: none;
 }
 .sv-credits__photo--icon {
   display: flex;

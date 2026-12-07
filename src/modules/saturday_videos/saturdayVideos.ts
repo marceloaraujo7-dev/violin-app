@@ -34,7 +34,10 @@ export const LANGUAGES: SpotlightLang[] = ["pt", "es", "en", "fr", "zh"];
 export interface Credits {
   /** Chave i18n do módulo (`credits.<série>.title`). */
   key: string;
+  /** Foto redonda de quem apresenta (o Daniel, no Informativo). */
   photo?: string;
+  /** Capa oficial da série (16:9), no lugar do ícone quando não há foto. */
+  logo?: string;
   icon: string;
   links: Array<{ key: string; url: string; icon: string; cta?: boolean }>;
 }
@@ -52,6 +55,18 @@ export interface SourceInfo {
  */
 export const DANIEL_PHOTO =
   "https://www.daniellocutor.com.br/wp-content/uploads/2017/06/10407393_10152821721499409_953464508966670029_n1.jpg";
+
+/*
+ * Capas oficiais das séries, dos próprios sites da igreja (downloads e vídeos
+ * adventistas). Também vêm da internet: sem conexão, fica o ícone da série.
+ */
+export const SERIES_LOGOS = {
+  provai:
+    "https://files.adventistas.org/downloads_v2/pt/2024/12/25200536/topo-provaievede2026-pt-480x270.jpg",
+  health:
+    "https://files.adventistas.org/downloads_v2/pt/2026/07/21212501/momento-vida-saude3t26-480x270.jpg",
+  verdade: "https://files.adventistas.org/videos_v2/pt/2025/12/27190950/CAPA-playlist-VSD-2026.jpg",
+} as const;
 
 export const MEMBERSHIP_URL = "https://www.youtube.com/@daniellocutor/join";
 
@@ -85,6 +100,7 @@ export const SOURCES: SourceInfo[] = [
     autoDownloadKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_PROVAI,
     credits: {
       key: "provai",
+      logo: SERIES_LOGOS.provai,
       icon: ICONS.SATURDAY_VIDEOS.PROVAI,
       links: [
         {
@@ -101,6 +117,7 @@ export const SOURCES: SourceInfo[] = [
     autoDownloadKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_HEALTH,
     credits: {
       key: "health",
+      logo: SERIES_LOGOS.health,
       icon: ICONS.SATURDAY_VIDEOS.HEALTH,
       links: [
         {
@@ -117,6 +134,7 @@ export const SOURCES: SourceInfo[] = [
     autoDownloadKey: KEYS.MODULES.SATURDAY_VIDEOS.AUTO_DOWNLOAD_VERDADE,
     credits: {
       key: "verdade",
+      logo: SERIES_LOGOS.verdade,
       icon: ICONS.SATURDAY_VIDEOS.VERDADE,
       links: [
         {
