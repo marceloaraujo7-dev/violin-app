@@ -48,7 +48,10 @@
       <span v-else-if="ready && sizeLabel" class="sv-card__badge">
         <LjChip variant="success" size="sm" :icon="ICONS.UI.CHECK">{{ sizeLabel }}</LjChip>
       </span>
-
+    </div>
+    <div class="sv-card__body">
+      <span v-if="date" class="sv-card__date">{{ date }}</span>
+      <span class="sv-card__title">{{ title }}</span>
       <span v-if="showDownloadButton" class="sv-card__dl" @click.stop @dblclick.stop>
         <LjButton
           v-if="downloading"
@@ -82,10 +85,6 @@
           @click.stop="$emit('download')"
         />
       </span>
-    </div>
-    <div class="sv-card__body">
-      <span v-if="date" class="sv-card__date">{{ date }}</span>
-      <span class="sv-card__title">{{ title }}</span>
     </div>
   </div>
 </template>
@@ -212,19 +211,17 @@ const tooltip = computed(() => (props.date ? `${props.date} · ${props.title}` :
   font-variant-numeric: tabular-nums;
   color: var(--lj-text-muted);
 }
+/* Na linha do título, à direita — o mesmo lugar do Meus Vídeos Online. */
 .sv-card__dl {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  z-index: 2;
+  flex: none;
   display: flex;
-  border-radius: 50%;
-  background: rgb(220 220 220 / 0.78);
+  margin-left: auto;
 }
 
 .sv-card__body {
   flex: none;
   display: flex;
+  align-items: center;
   gap: var(--lj-space-2);
   padding: var(--lj-space-2) var(--lj-space-3);
   font-size: 0.85em;
