@@ -233,36 +233,93 @@
                 <div
                   role="button"
                   tabindex="0"
-                  class="sv-tile"
+                  class="sv-row"
                   :class="{
-                    'sv-tile--ok': !!item.url,
-                    'sv-tile--lock': item.locked,
-                    'sv-tile--now': !!item.date && item.date === week?.date,
-                    'sv-tile--selected': item.key === selectedKey,
+                    'sv-row--lock': item.locked,
+                    'sv-row--now': !!item.date && item.date === week?.date,
+                    'sv-row--selected': item.key === selectedKey,
                   }"
                   :title="item.date ? `${shortDate(item.date)} · ${item.title}` : item.title"
                   @click="select(item)"
+                  @dblclick="item.url && projectItem(item)"
                   @keydown.enter.prevent="select(item)"
                   @keydown.space.prevent="select(item)"
                 >
-                  <span class="sv-tile__n">{{ item.number ?? "•" }}</span>
-                  <span class="sv-tile__t">
-                    <template v-if="item.date">{{ shortDate(item.date) }}</template>
-                    {{ item.title }}
-                  </span>
-                  <LjSpinner v-if="item.date && downloading?.date === item.date" :size="14" />
-                  <LjButton
-                    v-else
-                    class="sv-tile__act"
-                    variant="ghost"
-                    size="sm"
-                    icon-only
-                    :icon="tileIcon(item)"
-                    :aria-label="tileLabel(item)"
-                    :title="tileLabel(item)"
-                    :disabled="!item.url && !item.locked && !!downloading"
-                    @click.stop="tileAction(item)"
+                  <LjIcon
+                    :icon="item.locked ? ICONS.ACTIONS.LOCK : currentIcon"
+                    :size="18"
+                    class="sv-row__icon"
                   />
+                  <span v-if="item.date" class="sv-row__date">{{ shortDate(item.date) }}</span>
+                  <span class="sv-row__t">{{ item.title }}</span>
+                  <span class="lj-u-spacer" />
+
+                  <span class="sv-row__acts" @click.stop @dblclick.stop>
+                    <!-- Mesma ordem do Meus Vídeos Online: estado, baixar, Projetar, ⋮ -->
+                    <span v-if="isDownloading(item)" class="sv-row__progress">
+                      <span class="sv-row__bar">
+                        <LjProgress :value="progress" :indeterminate="!progress" :height="4" />
+                      </span>
+                      <span class="sv-row__pct">{{ progress ? `${progress}%` : "…" }}</span>
+                    </span>
+                    <LjChip v-else-if="item.url" variant="success" size="sm" :icon="ICONS.UI.CHECK">
+                      {{ item.sizeBytes ? formatBytes(item.sizeBytes) : tm("status_ready") }}
+                    </LjChip>
+
+                    <LjButton
+                      v-if="isDownloading(item)"
+                      size="sm"
+                      variant="danger"
+                      icon-only
+                      :icon="ICONS.ACTIONS.CLOSE"
+                      :title="tm('cancel')"
+                      :aria-label="tm('cancel')"
+                      @click="cancel"
+                    />
+                    <LjButton
+                      v-else-if="item.locked"
+                      size="sm"
+                      variant="ghost"
+                      icon-only
+                      :icon="ICONS.ACTIONS.LOCK"
+                      :title="tm('link_members')"
+                      :aria-label="tm('link_members')"
+                      @click="tileAction(item)"
+                    />
+                    <LjButton
+                      v-else-if="!item.url && view !== 'folder'"
+                      size="sm"
+                      variant="ghost"
+                      icon-only
+                      :icon="ICONS.ACTIONS.DOWNLOAD"
+                      :title="tm('download')"
+                      :aria-label="tm('download')"
+                      :disabled="!!downloading"
+                      @click="item.date && downloadDate(item.date)"
+                    />
+
+                    <LjButton
+                      v-if="item.url"
+                      size="sm"
+                      variant="primary"
+                      @click="projectItem(item)"
+                    >
+                      {{ tm("project") }}
+                    </LjButton>
+
+                    <LjMenu v-if="itemMenu(item).length" :items="itemMenu(item)" align="end">
+                      <template #trigger>
+                        <LjButton
+                          size="sm"
+                          variant="ghost"
+                          icon-only
+                          :icon="ICONS.UI.DOTS_VERTICAL"
+                          :title="tm('more_actions')"
+                          :aria-label="tm('more_actions')"
+                        />
+                      </template>
+                    </LjMenu>
+                  </span>
                 </div>
               </LjContextMenu>
             </template>
@@ -287,7 +344,16 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { module as manifest } from "../manifest";
 import ModuleContainer from "@/components/ModuleContainer.vue";
 import EpisodeCard from "./EpisodeCard.vue";
-import { LjAlert, LjButton, LjContextMenu, LjIcon, LjProgress, LjSpinner } from "@/components/ui";
+import {
+  LjAlert,
+  LjButton,
+  LjChip,
+  LjContextMenu,
+  LjIcon,
+  LjMenu,
+  LjProgress,
+} from "@/components/ui";
+import { formatBytes } from "@/composables/useOnlineVideoDownloads";
 import type { LjMenuItem } from "@/components/ui/types";
 import { ICONS } from "@/config/Icons";
 import { KEYS } from "@/constants/UserDataKeys";
@@ -659,16 +725,8 @@ async function togglePreview(): Promise<void> {
   else el.pause();
 }
 
-function tileIcon(item: Item): string {
-  if (item.url) return ICONS.PROJECTION.START;
-  if (item.locked) return ICONS.ACTIONS.LOCK;
-  return ICONS.ACTIONS.DOWNLOAD;
-}
-
-function tileLabel(item: Item): string {
-  if (item.url) return tm("project");
-  if (item.locked) return tm("link_members");
-  return tm("download");
+function isDownloading(item: Item): boolean {
+  return !!item.date && downloading.value?.date === item.date;
 }
 
 function tileAction(item: Item): void {
@@ -1004,9 +1062,9 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
   gap: var(--lj-space-4);
 }
 .sv-list--tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--lj-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lj-space-1);
 }
 .sv-empty {
   grid-column: 1 / -1;
@@ -1014,63 +1072,67 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
   text-align: center;
 }
 
-/* Blocos (a visão de antes) */
-.sv-tile {
+/* Lista: uma linha por episódio, no molde da lista do Meus Vídeos Online */
+.sv-row {
   display: flex;
   align-items: center;
-  gap: var(--lj-space-3);
+  gap: var(--lj-space-4);
   min-width: 0;
-  padding: var(--lj-space-2) var(--lj-space-3);
-  border: var(--lj-ui-border);
-  border-radius: var(--lj-ui-radius);
+  padding: var(--lj-space-2) var(--lj-space-4);
+  border-radius: var(--lj-radius-md);
   cursor: pointer;
-  font-size: 0.9em;
   transition: background-color var(--lj-transition-fast);
 }
-.sv-tile:hover {
+.sv-row:hover {
   background: var(--lj-surface-bg-hover);
 }
-.sv-tile:focus-visible {
+.sv-row:focus-visible {
   outline: var(--lj-ui-focus);
 }
-.sv-tile__n {
-  flex: none;
-  min-width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85em;
-  background: var(--lj-surface-bg-soft);
+.sv-row--selected {
+  background: var(--lj-ui-accent-soft);
 }
-.sv-tile__t {
-  flex: 1;
+.sv-row--lock {
+  color: var(--lj-text-subtle);
+}
+.sv-row__icon {
+  flex: none;
+  color: var(--lj-text-muted);
+}
+.sv-row__date {
+  flex: none;
+  color: var(--lj-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.sv-row--now .sv-row__date {
+  color: var(--lj-ui-accent);
+  font-weight: 600;
+}
+.sv-row__t {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sv-tile__act {
+.sv-row__acts {
   flex: none;
-  margin: calc(-1 * var(--lj-space-1)) 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lj-space-2);
 }
-.sv-tile--ok {
-  border-color: transparent;
-  background: var(--lj-success-soft);
+.sv-row__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lj-space-3);
 }
-.sv-tile--ok .sv-tile__n {
-  background: var(--lj-success);
-  color: #fff;
+.sv-row__bar {
+  display: inline-flex;
+  width: 64px;
 }
-.sv-tile--lock {
-  color: var(--lj-text-subtle);
-}
-.sv-tile--now .sv-tile__n {
-  outline: 2px solid var(--lj-ui-accent);
-  outline-offset: 1px;
-}
-.sv-tile--selected {
-  box-shadow: inset 0 0 0 2px var(--lj-ui-accent);
+.sv-row__pct {
+  min-width: 3ch;
+  font-size: var(--lj-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--lj-text-muted);
 }
 </style>
