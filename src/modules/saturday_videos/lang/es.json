@@ -73,8 +73,7 @@
   "project": "Proyectar",
   "preview_muted": "Vista previa (sin sonido)",
   "refresh": "Actualizar",
-  "remove_download": "Quitar descarga",
-  "confirm_remove": "¿Quitar este video de la computadora? Se puede descargar de nuevo después.",
+  "confirm_remove": "¿Eliminar este video de la computadora? Se puede descargar de nuevo cuando quiera.",
   "folder_pick": "Elegir carpeta",
   "folder_empty": "Ninguna carpeta elegida",
   "folder_count": "{n} videos",
@@ -88,5 +87,8 @@
   "error_generic": "No fue posible descargar el video.",
   "liturgy_downloading": "Descargando {series}… irá a la pantalla en cuanto termine.",
   "web_only": "En el navegador el programa no guarda videos. Usa los sitios de las series para verlos y descargarlos.",
-  "folder_hint": "Elige una carpeta de la computadora (o pendrive) con los videos de la iglesia."
+  "folder_hint": "Elige una carpeta de la computadora (o pendrive) con los videos de la iglesia.",
+  "show_in_folder": "Mostrar en la carpeta",
+  "delete_from_computer": "Eliminar de la computadora",
+  "more_actions": "Más acciones"
 }

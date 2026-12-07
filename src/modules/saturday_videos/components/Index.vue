@@ -194,67 +194,77 @@
           <!-- Lista: cards (miniaturas) ou blocos, como o operador escolher -->
           <div class="sv-list" :class="viewMode === 'cards' ? 'sv-list--cards' : 'sv-list--tiles'">
             <template v-if="viewMode === 'cards'">
-              <EpisodeCard
+              <LjContextMenu
                 v-for="item in items"
                 :key="item.key"
-                :title="item.title"
-                :date="item.date ? shortDate(item.date) : undefined"
-                :icon="currentIcon"
-                :thumb-url="item.url ? `${item.url}#t=8` : undefined"
-                :thumb-image="item.thumb ?? undefined"
-                :ready="!!item.url"
-                :size-bytes="item.sizeBytes"
-                :locked="item.locked"
-                :downloading="!!item.date && downloading?.date === item.date"
-                :busy="!!downloading"
-                :progress="progress"
-                :now="!!item.date && item.date === week?.date"
-                :selected="item.key === selectedKey"
-                :can-download="view !== 'folder'"
-                @select="select(item)"
-                @project="projectItem(item)"
-                @download="item.date && downloadDate(item.date)"
-                @cancel="cancel"
-                @remove="askRemove(item)"
-              />
+                :items="itemMenu(item)"
+                :disabled="!itemMenu(item).length"
+              >
+                <EpisodeCard
+                  :title="item.title"
+                  :date="item.date ? shortDate(item.date) : undefined"
+                  :icon="currentIcon"
+                  :thumb-url="item.url ? `${item.url}#t=8` : undefined"
+                  :thumb-image="item.thumb ?? undefined"
+                  :ready="!!item.url"
+                  :size-bytes="item.sizeBytes"
+                  :locked="item.locked"
+                  :downloading="!!item.date && downloading?.date === item.date"
+                  :busy="!!downloading"
+                  :progress="progress"
+                  :now="!!item.date && item.date === week?.date"
+                  :selected="item.key === selectedKey"
+                  :can-download="view !== 'folder'"
+                  @select="select(item)"
+                  @project="projectItem(item)"
+                  @download="item.date && downloadDate(item.date)"
+                  :menu-items="itemMenu(item)"
+                  @cancel="cancel"
+                />
+              </LjContextMenu>
             </template>
             <template v-else>
-              <div
+              <LjContextMenu
                 v-for="item in items"
                 :key="item.key"
-                role="button"
-                tabindex="0"
-                class="sv-tile"
-                :class="{
-                  'sv-tile--ok': !!item.url,
-                  'sv-tile--lock': item.locked,
-                  'sv-tile--now': !!item.date && item.date === week?.date,
-                  'sv-tile--selected': item.key === selectedKey,
-                }"
-                :title="item.date ? `${shortDate(item.date)} · ${item.title}` : item.title"
-                @click="select(item)"
-                @keydown.enter.prevent="select(item)"
-                @keydown.space.prevent="select(item)"
+                :items="itemMenu(item)"
+                :disabled="!itemMenu(item).length"
               >
-                <span class="sv-tile__n">{{ item.number ?? "•" }}</span>
-                <span class="sv-tile__t">
-                  <template v-if="item.date">{{ shortDate(item.date) }}</template>
-                  {{ item.title }}
-                </span>
-                <LjSpinner v-if="item.date && downloading?.date === item.date" :size="14" />
-                <LjButton
-                  v-else
-                  class="sv-tile__act"
-                  variant="ghost"
-                  size="sm"
-                  icon-only
-                  :icon="tileIcon(item)"
-                  :aria-label="tileLabel(item)"
-                  :title="tileLabel(item)"
-                  :disabled="!item.url && !item.locked && !!downloading"
-                  @click.stop="tileAction(item)"
-                />
-              </div>
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="sv-tile"
+                  :class="{
+                    'sv-tile--ok': !!item.url,
+                    'sv-tile--lock': item.locked,
+                    'sv-tile--now': !!item.date && item.date === week?.date,
+                    'sv-tile--selected': item.key === selectedKey,
+                  }"
+                  :title="item.date ? `${shortDate(item.date)} · ${item.title}` : item.title"
+                  @click="select(item)"
+                  @keydown.enter.prevent="select(item)"
+                  @keydown.space.prevent="select(item)"
+                >
+                  <span class="sv-tile__n">{{ item.number ?? "•" }}</span>
+                  <span class="sv-tile__t">
+                    <template v-if="item.date">{{ shortDate(item.date) }}</template>
+                    {{ item.title }}
+                  </span>
+                  <LjSpinner v-if="item.date && downloading?.date === item.date" :size="14" />
+                  <LjButton
+                    v-else
+                    class="sv-tile__act"
+                    variant="ghost"
+                    size="sm"
+                    icon-only
+                    :icon="tileIcon(item)"
+                    :aria-label="tileLabel(item)"
+                    :title="tileLabel(item)"
+                    :disabled="!item.url && !item.locked && !!downloading"
+                    @click.stop="tileAction(item)"
+                  />
+                </div>
+              </LjContextMenu>
             </template>
             <div v-if="!items.length && !loading" class="sv-empty sv-muted">
               {{
@@ -277,7 +287,8 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { module as manifest } from "../manifest";
 import ModuleContainer from "@/components/ModuleContainer.vue";
 import EpisodeCard from "./EpisodeCard.vue";
-import { LjAlert, LjButton, LjIcon, LjProgress, LjSpinner } from "@/components/ui";
+import { LjAlert, LjButton, LjContextMenu, LjIcon, LjProgress, LjSpinner } from "@/components/ui";
+import type { LjMenuItem } from "@/components/ui/types";
 import { ICONS } from "@/config/Icons";
 import { KEYS } from "@/constants/UserDataKeys";
 import { ModuleEnum } from "@/enums/ModuleEnum";
@@ -583,6 +594,30 @@ async function downloadDate(date: string): Promise<LocalVideo | null> {
 
 function cancel(): void {
   if (downloading.value) void api()?.cancel(downloading.value);
+}
+
+/** O ⋮ do card e o botão direito: as mesmas ações. Sem arquivo no disco, nada. */
+function itemMenu(item: Item): LjMenuItem[] {
+  const file = item.video?.path ?? item.file?.path;
+  if (!file) return [];
+  const menu: LjMenuItem[] = [
+    {
+      label: tm("show_in_folder"),
+      icon: ICONS.ACTIONS.FOLDER_OPEN,
+      action: () => void api()?.showFile(file),
+    },
+  ];
+  if (item.video && view.value !== "folder") {
+    menu.push(
+      { separator: true },
+      {
+        label: tm("delete_from_computer"),
+        icon: ICONS.ACTIONS.DELETE,
+        action: () => askRemove(item),
+      }
+    );
+  }
+  return menu;
 }
 
 function askRemove(item: Item): void {

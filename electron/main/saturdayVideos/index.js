@@ -484,6 +484,17 @@ function registerIpc(ipcMain) {
     const error = await require("electron").shell.openPath(dir);
     return { ok: !error, error: error || null };
   });
+  // "Mostrar na pasta": abre o Explorer/Finder com o arquivo já selecionado.
+  ipcMain.handle("saturdayVideos:showFile", (_e, file) => {
+    if (typeof file !== "string" || !path.isAbsolute(file)) return { ok: false };
+    try {
+      if (!fs.statSync(file).isFile()) return { ok: false };
+    } catch {
+      return { ok: false };
+    }
+    require("electron").shell.showItemInFolder(file);
+    return { ok: true };
+  });
   ipcMain.handle("saturdayVideos:listFolder", (_e, dir) => listVideoFolder(dir));
   ipcMain.handle("saturdayVideos:pickFolder", async (event) => {
     const { dialog, BrowserWindow } = require("electron");

@@ -64,16 +64,6 @@
           @click.stop="$emit('cancel')"
         />
         <LjButton
-          v-else-if="ready"
-          size="sm"
-          variant="ghost"
-          icon-only
-          :icon="ICONS.ACTIONS.DOWNLOAD_OFF"
-          :title="tm('remove_download')"
-          :aria-label="tm('remove_download')"
-          @click.stop="$emit('remove')"
-        />
-        <LjButton
           v-else
           size="sm"
           variant="ghost"
@@ -85,13 +75,29 @@
           @click.stop="$emit('download')"
         />
       </span>
+      <span v-if="menuItems.length && !downloading" class="sv-card__dl" @click.stop @dblclick.stop>
+        <LjMenu :items="menuItems" align="end">
+          <template #trigger>
+            <LjButton
+              size="sm"
+              variant="ghost"
+              icon-only
+              :icon="ICONS.UI.DOTS_VERTICAL"
+              :title="tm('more_actions')"
+              :aria-label="tm('more_actions')"
+              @click.stop
+            />
+          </template>
+        </LjMenu>
+      </span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { LjButton, LjChip, LjIcon, LjProgress } from "@/components/ui";
+import { LjButton, LjChip, LjIcon, LjMenu, LjProgress } from "@/components/ui";
+import type { LjMenuItem } from "@/components/ui/types";
 import { ICONS } from "@/config/Icons";
 import { useModuleI18n } from "@/composables/useModuleI18n";
 import { ModuleEnum } from "@/enums/ModuleEnum";
@@ -117,8 +123,10 @@ const props = withDefaults(
     selected?: boolean;
     /** Pasta própria: não tem baixar nem remover. */
     canDownload?: boolean;
+    /** Ações do ⋮ (Mostrar na pasta, Excluir do computador): as mesmas do botão direito. */
+    menuItems?: LjMenuItem[];
   }>(),
-  { canDownload: true, progress: 0, sizeBytes: null }
+  { canDownload: true, progress: 0, sizeBytes: null, menuItems: () => [] }
 );
 
 defineEmits<{
@@ -126,7 +134,6 @@ defineEmits<{
   project: [];
   download: [];
   cancel: [];
-  remove: [];
 }>();
 
 const { tm } = useModuleI18n(ModuleEnum.SATURDAY_VIDEOS);
@@ -135,7 +142,10 @@ const imageFailed = ref(false);
 const sizeLabel = computed(() =>
   props.sizeBytes ? formatBytes(props.sizeBytes) : tm("status_ready")
 );
-const showDownloadButton = computed(() => props.canDownload && !props.locked);
+// Baixado não tem mais o botão aqui: apagar fica no ⋮, com nome claro.
+const showDownloadButton = computed(
+  () => props.canDownload && !props.locked && (props.downloading || !props.ready)
+);
 const tooltip = computed(() => (props.date ? `${props.date} · ${props.title}` : props.title));
 </script>
 

@@ -1,6 +1,6 @@
 <template>
   <ContextMenuRoot>
-    <ContextMenuTrigger as-child>
+    <ContextMenuTrigger as-child :disabled="disabled">
       <slot />
     </ContextMenuTrigger>
 
@@ -32,5 +32,12 @@ import {
 import LjMenuItems from "./LjMenuItems.vue";
 import type { LjMenuItem } from "./types";
 
-withDefaults(defineProps<{ items?: LjMenuItem[] }>(), { items: () => [] });
+withDefaults(
+  defineProps<{
+    items?: LjMenuItem[];
+    /** Sem menu nesse elemento (ex.: nada a oferecer): o botão direito volta ao normal. */
+    disabled?: boolean;
+  }>(),
+  { items: () => [], disabled: false }
+);
 </script>

@@ -214,6 +214,7 @@ interface Api {
   cancel(opts?: { source?: SourceId; date?: string }): Promise<boolean>;
   remove(opts: { source: SourceId; date: string; variant?: string }): Promise<{ ok: boolean }>;
   openFolder(opts: { source: SourceId }): Promise<{ ok: boolean; error: string | null }>;
+  showFile(file: string): Promise<{ ok: boolean }>;
   pickFolder(): Promise<string | null>;
   listFolder(dir: string): Promise<{ ok: true; dir: string; files: FolderFile[] } | Failure>;
   onProgress(

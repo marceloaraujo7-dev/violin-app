@@ -73,8 +73,7 @@
   "project": "Projetar",
   "preview_muted": "Prévia (mudo)",
   "refresh": "Atualizar",
-  "remove_download": "Remover download",
-  "confirm_remove": "Remover este vídeo do computador? Dá para baixar de novo depois.",
+  "confirm_remove": "Excluir este vídeo do computador? Dá para baixar de novo quando quiser.",
   "folder_pick": "Escolher pasta",
   "folder_empty": "Nenhuma pasta escolhida",
   "folder_count": "{n} vídeos",
@@ -88,5 +87,8 @@
   "error_generic": "Não foi possível baixar o vídeo.",
   "liturgy_downloading": "Baixando {series}… ele vai para a tela assim que terminar.",
   "web_only": "No navegador o programa não guarda vídeos. Use os sites das séries para assistir e baixar.",
-  "folder_hint": "Escolha uma pasta do computador (ou pendrive) com os vídeos da igreja."
+  "folder_hint": "Escolha uma pasta do computador (ou pendrive) com os vídeos da igreja.",
+  "show_in_folder": "Mostrar na pasta",
+  "delete_from_computer": "Excluir do computador",
+  "more_actions": "Mais ações"
 }

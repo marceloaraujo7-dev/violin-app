@@ -300,6 +300,7 @@ contextBridge.exposeInMainWorld("louvorjaApi", {
     /** Apaga o vídeo baixado de um sábado. */
     remove: (opts) => ipcRenderer.invoke("saturdayVideos:remove", opts),
     openFolder: (opts) => ipcRenderer.invoke("saturdayVideos:openFolder", opts),
+    showFile: (file) => ipcRenderer.invoke("saturdayVideos:showFile", file),
     /** "Da minha pasta": escolhe a pasta (null se cancelar) e lista os vídeos dela. */
     pickFolder: () => ipcRenderer.invoke("saturdayVideos:pickFolder"),
     listFolder: (dir) => ipcRenderer.invoke("saturdayVideos:listFolder", dir),
