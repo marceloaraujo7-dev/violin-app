@@ -10,6 +10,7 @@
           class="sv-series"
           :class="{ 'sv-series--on': view === src.id }"
           :data-testid="`saturday-series-${src.id}`"
+          :title="`${tm(`series.${src.id}`)} · ${railStatus(src.id).text}`"
           @click="setView(src.id)"
         >
           <LjIcon :icon="src.icon" :size="20" />
@@ -850,7 +851,7 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
 <style scoped>
 .sv-shell {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   height: 100%;
   min-height: 0;
 }
@@ -874,7 +875,8 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
   display: flex;
   align-items: center;
   gap: var(--lj-space-4);
-  padding: var(--lj-space-4);
+  min-width: 0;
+  padding: var(--lj-space-3) var(--lj-space-4);
   border: 0;
   border-radius: var(--lj-ui-radius);
   background: transparent;
@@ -897,13 +899,22 @@ useModuleLaunch(ModuleEnum.SATURDAY_VIDEOS, async ({ config }) => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.3;
+}
+/* Uma linha cada: nome e estado. O que não couber ganha "…" e o nome
+   inteiro aparece ao passar o mouse (title do botão). */
+.sv-series__name,
+.sv-series__status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sv-series__name {
   font-weight: 600;
+  font-size: 0.95em;
 }
 .sv-series__status {
-  font-size: 0.85em;
+  font-size: 0.8em;
   color: var(--lj-text-subtle);
 }
 .sv-status--ok {
