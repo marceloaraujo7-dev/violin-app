@@ -495,9 +495,17 @@ async function loadWeeks(): Promise<void> {
   );
 }
 
+/*
+ * Cada carga tem um número; só a última aplica o resultado. Antes, uma troca
+ * de série no meio de uma carga era ignorada ("já está carregando") e a carga
+ * antiga descartava o próprio resultado por ser de outra série: a lista
+ * ficava vazia ao navegar rápido entre as séries.
+ */
+let refreshSeq = 0;
 async function refresh(): Promise<void> {
   const sv = api();
-  if (!sv || loading.value) return;
+  if (!sv) return;
+  const seq = ++refreshSeq;
   loading.value = true;
   errorText.value = "";
   try {
@@ -506,18 +514,19 @@ async function refresh(): Promise<void> {
       return;
     }
     const src = source.value!;
+    const opts = options.value;
     const [w, q, l] = await Promise.all([
-      sv.week({ source: src, options: options.value }),
-      sv.quarter({ source: src, options: options.value }),
+      sv.week({ source: src, options: opts }),
+      sv.quarter({ source: src, options: opts }),
       sv.local({ source: src }),
     ]);
-    if (src !== source.value) return;
-    local.value = l;
     weeks[src] = w.ok ? w : { ok: false };
+    if (seq !== refreshSeq) return;
+    local.value = l;
     if (!w.ok) errorText.value = describeError(w.error.kind);
     entries.value = q.ok ? q.entries : [];
   } finally {
-    loading.value = false;
+    if (seq === refreshSeq) loading.value = false;
   }
 }
 
